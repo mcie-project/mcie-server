@@ -1,0 +1,17 @@
+[Unit]
+Description=MCIE Server : installation au premier démarrage
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/opt/mcie-installation/premier-demarrage.sh
+ConditionPathExists=!/var/lib/mcie-server/.installe-par-iso
+
+[Service]
+Type=oneshot
+ExecStart=/opt/mcie-installation/premier-demarrage.sh
+RemainAfterExit=yes
+TimeoutStartSec=0
+StandardOutput=journal+console
+StandardError=journal+console
+
+[Install]
+WantedBy=multi-user.target

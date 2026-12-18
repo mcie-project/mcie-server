@@ -1,0 +1,62 @@
+Template: mcie/type
+Type: select
+Choices-C: serveur, bureau
+Choices: Serveur en ligne de commande (sans interface graphique), Bureau graphique Xfce (Firefox ouvert sur l'administration)
+Default: serveur
+Description: Type d'installation de Debian 13 :
+ Serveur en ligne de commande : le plus léger et le plus sûr ; le portail MCIE Server
+ s'ouvre depuis un autre ordinateur (https://IP-DU-SERVEUR:10990). Son adresse est affichée
+ à l'écran de connexion et à chaque ouverture de session (commande : mcie-portail).
+ .
+ Bureau graphique Xfce : environ 1,5 Go de plus ; Firefox s'ouvre sur le portail, avec le menu
+ Applications › MCIE Server, des raccourcis sur le bureau et le fond d'écran MCIE Server.
+
+Template: mcie/profil
+Type: select
+Choices-C: fichiers, passerelle, ad, web, complet, applis, aucun
+Choices: Serveur de fichiers (partages Samba + comptes + sauvegarde), Passerelle et pare-feu (NAT + DHCP/DNS + VPN + proxy + bouclier), Contrôleur de domaine Active Directory (Samba AD + partages), Serveur web (Apache + MariaDB + FTP), Tout-en-un PME / école (fichiers + passerelle + VPN + web + sauvegarde), Applications de gestion (GLPI + OCS Inventory + Zabbix + Kanboard + Nextcloud), Aucun module (choix plus tard dans le Centre logiciel)
+Default: fichiers
+Description: Profil MCIE Server :
+ Les modules du profil sont installés et configurés au premier démarrage. Vous pourrez en ajouter
+ ou en retirer à tout moment dans le portail (Centre logiciel).
+ .
+ Dans tous les cas : pare-feu, fail2ban, heure réseau, statistiques, mises à jour de sécurité
+ automatiques et sauvegarde sont installés.
+
+Template: mcie/applis
+Type: multiselect
+Choices-C: glpi, ocs, zabbix, kanboard, nextcloud
+Choices: GLPI - parc informatique et assistance (tickets), OCS Inventory - inventaire automatique des postes, Zabbix 8.0 LTS - supervision du réseau et des serveurs, Kanboard - gestion de projets en tableaux Kanban, Nextcloud Hub renforcé - fichiers / agendas / contacts / Office en ligne
+Default:
+Description: Applications à installer (dernières versions) :
+ Cochez avec la barre d'espace. Elles sont téléchargées et installées au premier démarrage, dans leur
+ dernière version publiée, en conteneurs officiels (Podman), chacune avec sa propre base de données,
+ publiée en HTTPS (glpi.DOMAINE, ocs.DOMAINE, zabbix.DOMAINE, kanboard.DOMAINE, cloud.DOMAINE)
+ et mise à jour automatiquement chaque nuit.
+ .
+ Comptez 2 Go de mémoire vive de plus pour Nextcloud avec Office, 1 Go pour Zabbix. Rien de coché :
+ vous pourrez les ajouter plus tard dans le portail (profil « Applications » ou Centre logiciel).
+
+Template: mcie/domaine
+Type: string
+Description: Domaine de l'organisation (MCIE Server) :
+ Par exemple inframcie.fr. Il sert au nom complet du serveur, au DNS local et aux certificats.
+ .
+ Laissez vide pour le renseigner plus tard dans le portail (Réglages du serveur).
+
+Template: mcie/hostname
+Type: string
+Description: Nom complet du serveur :
+ Par exemple serveur.inframcie.fr. Les postes du réseau l'utiliseront pour joindre
+ le portail, les partages et les services (enregistrement A dans le DNS du NAS ou de la box).
+
+Template: mcie/email-le
+Type: string
+Description: E-mail pour Let's Encrypt (facultatif) :
+ Adresse qui ne dépend pas de ce serveur (Gmail, Free…). Elle servira à demander un certificat
+ reconnu par tous les navigateurs depuis le portail (Certificats). Laissez vide pour plus tard.
+
+Template: mcie/domaine-invalide
+Type: error
+Description: Nom invalide
+ Saisissez un nom de la forme exemple.fr (lettres, chiffres, tirets et points, sans espace).

@@ -1,0 +1,14 @@
+# Réponses MCIE Server pour une installation sans questions (copier en « reponses.cfg » à côté de construire-iso.sh).
+# ATTENTION : ce fichier est copié EN CLAIR sur l'ISO. Ne diffusez pas une ISO construite avec lui.
+# TYPE : serveur (ligne de commande) ou bureau (Xfce + Firefox sur le portail)
+TYPE=serveur
+DOMAINE=inframcie.fr
+HOTE=serveur.inframcie.fr
+# PROFIL : fichiers, passerelle, ad, web, complet, applis ou aucun
+PROFIL=fichiers
+# APPLIS : facultatif, applications en dernière version, séparées par des virgules : glpi,ocs,zabbix,kanboard,nextcloud
+APPLIS=
+# EMAIL_LE : facultatif, adresse Let's Encrypt (hors de ce serveur)
+EMAIL_LE=
+# MDP_ADMIN : facultatif (12 caractères min.) ; sans lui : admin / admin, à changer à la première connexion
+MDP_ADMIN=

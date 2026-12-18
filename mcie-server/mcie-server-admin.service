@@ -1,0 +1,19 @@
+[Unit]
+Description=MCIE Server (portail d'administration du serveur d'infrastructure)
+Documentation=https://github.com/mcie-project/mcie-server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+Environment=PYTHONPATH=/opt/mcie-server
+Environment=PYTHONUNBUFFERED=1
+# Port lu dans la configuration : 10990 par défaut (MCIE Mail : 10999)
+ExecStart=/usr/bin/python3 -m mcserver --bind 0.0.0.0
+Restart=on-failure
+RestartSec=3
+UMask=0022
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

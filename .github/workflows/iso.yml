@@ -1,0 +1,54 @@
+# Construit l'ISO MCIE Server (Debian 13 net install) : à la demande, et à chaque étiquette v* (jointe à la Release
+# avec le zip de l'application et SHA256SUMS, pour « sudo mcie-mise-a-jour »).
+name: ISO
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  iso:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Outils
+        run: sudo apt-get update && sudo apt-get install -y xorriso cpio gzip shellcheck
+      - name: Contrôles (Python, sh)
+        run: |
+          python3 -m py_compile mcie-server/mcserver/*.py
+          for f in mcie-server/install.sh mcie-server/systeme/*.sh mcie-server/bureau/*.sh iso/*.sh iso/mcie/*.sh; do sh -n "$f"; done
+      - name: ISO officielle Debian 13 (vérifiée)
+        run: |
+          BASE=https://cdimage.debian.org/debian-cd/current/amd64/iso-cd
+          curl -fsSLO $BASE/SHA256SUMS
+          ISO=$(awk '/-amd64-netinst\.iso$/ && !/debian-edu|debian-mac/ {print $2; exit}' SHA256SUMS)
+          curl -fsSLO $BASE/$ISO
+          grep " $ISO\$" SHA256SUMS | sha256sum -c -
+          echo "ISO=$ISO" >> "$GITHUB_ENV"
+      - name: Construction
+        run: sh iso/construire-iso.sh "$ISO"
+      - name: Zip de l'application (mise à jour par mcie-mise-a-jour)
+        run: |
+          V=$(sed -n "s/^VERSION = '\(.*\)'/\1/p" mcie-server/mcserver/core.py)
+          mkdir -p sortie/mcie-server-$V && cp -r mcie-server/. sortie/mcie-server-$V/
+          mkdir -p sortie/mcie-server-$V/guides && cp docs/pdf/*.pdf sortie/mcie-server-$V/guides/ 2>/dev/null || true
+          (cd sortie && zip -qr ../mcie-server-$V-debian13.zip mcie-server-$V)
+          sha256sum mcie-server-$V-debian13.zip > SHA256SUMS
+      - name: Artefact (30 jours)
+        uses: actions/upload-artifact@v4
+        with:
+          name: mcie-server-iso
+          path: |
+            mcie-server-*.iso*
+            mcie-server-*-debian13.zip
+            SHA256SUMS
+          compression-level: 0
+      - name: Version publiée (étiquette v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            mcie-server-*.iso*
+            mcie-server-*-debian13.zip
+            SHA256SUMS
