@@ -9,8 +9,15 @@ L'ISO (`mcie-server-1.0.0-debian-13-amd64-netinst.iso`, environ 800 Mo) **ne va 
    (« Attach binaries », jusqu'à 2 Go par fichier), puis **Publish release**.
 4. Lien permanent : `https://github.com/mcie-project/mcie-server/releases/download/v1.0.0/mcie-server-1.0.0-debian-13-amd64-netinst.iso`
 
-**Automatique** : le workflow `.github/workflows/iso.yml` construit l'ISO et le zip, et les joint à la Release quand vous poussez une étiquette
-`v*` (`git tag v1.0.0 && git push origin v1.0.0`) — rien à téléverser à la main.
+**Automatique (conseillé)** : le workflow `.github/workflows/iso.yml` télécharge l'ISO officielle Debian 13 (somme vérifiée), construit l'ISO MCIE Server
+sur les serveurs de GitHub, puis crée la **Release** « MCIE Server X.Y.Z pour Debian 13 » avec ses notes et tous les fichiers : ISO, zip de l'application,
+kit ISO, documentation, `SHA256SUMS`. Deux façons de le lancer :
+
+- `publier/publier-github.bat` (ou `.sh`) : il pousse l'étiquette `vX.Y.Z`, ce qui déclenche le workflow ;
+- sur GitHub : onglet **Actions › ISO › Run workflow** (case « Publier aussi la Release » cochée).
+
+Comptez 10 à 15 minutes ; suivez l'avancement dans l'onglet **Actions**. Si la Release n'apparaît pas : **Settings › Actions › General ›
+Workflow permissions › Read and write permissions**, puis relancez.
 
 Vérifier une ISO téléchargée : `sha256sum -c mcie-server-1.0.0-debian-13-amd64-netinst.iso.sha256`.
 

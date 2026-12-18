@@ -3,6 +3,11 @@
 name: ISO
 on:
   workflow_dispatch:
+    inputs:
+      publier:
+        description: "Publier aussi la Release (étiquette vVERSION)"
+        type: boolean
+        default: true
   push:
     tags: ['v*']
 permissions:
@@ -35,6 +40,38 @@ jobs:
           mkdir -p sortie/mcie-server-$V/guides && cp docs/pdf/*.pdf sortie/mcie-server-$V/guides/ 2>/dev/null || true
           (cd sortie && zip -qr ../mcie-server-$V-debian13.zip mcie-server-$V)
           sha256sum mcie-server-$V-debian13.zip > SHA256SUMS
+          ISO_OUT=$(ls mcie-server-*.iso | head -n 1)
+          sha256sum "$ISO_OUT" >> SHA256SUMS
+          for x in telechargements/mcie-server-iso-kit-*.zip telechargements/mcie-server-*-documentation-pdf-html.zip telechargements/fabriquer-iso-mcie-server.sh; do
+            [ -f "$x" ] && cp "$x" . && sha256sum "$(basename "$x")" >> SHA256SUMS
+          done
+          echo "V=$V" >> "$GITHUB_ENV"
+          echo "ISO_OUT=$ISO_OUT" >> "$GITHUB_ENV"
+      - name: Notes de version
+        run: |
+          {
+            echo "## MCIE Server $V pour Debian 13 « trixie »"
+            echo
+            echo "Serveur d'infrastructure, successeur libre de NethServer 7 : fichiers, annuaire (jusqu'à Active Directory), pare-feu, DNS/DHCP, VPN, web, sauvegardes,"
+            echo "et les applications **GLPI, OCS Inventory, Zabbix, Kanboard et Nextcloud Hub** (dernières versions, choisies pendant l'installation)."
+            echo
+            echo "### Télécharger"
+            echo "| Fichier | Usage |"
+            echo "|---|---|"
+            echo "| \`$ISO_OUT\` | **ISO d'installation** (BIOS et UEFI) : clé USB avec Rufus, balenaEtcher ou \`dd\` |"
+            echo "| \`mcie-server-$V-debian13.zip\` | application seule, pour un Debian 13 déjà installé (\`sudo sh install.sh\`) |"
+            echo "| \`mcie-server-iso-kit-$V-debian13.zip\` | kit pour fabriquer l'ISO vous-même |"
+            echo "| \`mcie-server-$V-documentation-pdf-html.zip\` | tous les guides (PDF et HTML) |"
+            echo "| \`SHA256SUMS\` | sommes de contrôle : \`sha256sum -c SHA256SUMS --ignore-missing\` |"
+            echo
+            echo "Après l'installation : portail \`https://IP-DU-SERVEUR:10990\`, compte \`admin\` / \`admin\` (nouveau mot de passe exigé)."
+            echo
+            echo "### Nouveautés"
+            awk -v v="$V" '$0 ~ "^## "v {f=1; next} /^## / && f {exit} f' CHANGELOG.md
+            echo
+            echo "Construit à partir de l'ISO officielle Debian \`$ISO\` (somme vérifiée). Licence GPL-3.0-or-later."
+          } > NOTES.md
+          cat NOTES.md
       - name: Artefact (30 jours)
         uses: actions/upload-artifact@v4
         with:
@@ -43,12 +80,20 @@ jobs:
             mcie-server-*.iso*
             mcie-server-*-debian13.zip
             SHA256SUMS
+            NOTES.md
           compression-level: 0
       - name: Version publiée (étiquette v*)
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.publier
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: v${{ env.V }}
+          name: MCIE Server ${{ env.V }} pour Debian 13
+          body_path: NOTES.md
+          make_latest: true
           files: |
             mcie-server-*.iso*
             mcie-server-*-debian13.zip
+            mcie-server-iso-kit-*.zip
+            mcie-server-*-documentation-pdf-html.zip
+            fabriquer-iso-mcie-server.sh
             SHA256SUMS
