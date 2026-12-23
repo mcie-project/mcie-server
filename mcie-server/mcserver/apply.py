@@ -185,10 +185,12 @@ def appliquer(cfg=None, seulement=None, retour=True, journal=None):
                 log.append('    %s : %s' % (lib, out[-300:]))
         if b['services']:
             run(['systemctl', 'daemon-reload'], timeout=60)
+        quadlet = cle in ('applis', 'mariadb10')          # unités Quadlet : activées par leur section [Install]
+        doux = quadlet or cle in M.MCIE_PAR_CLE          # pas de redémarrage sans changement (bases, applications MCIE)
         for s in b['services']:
-            if cle != 'applis':
-                run(['systemctl', 'enable', s], timeout=60)   # unités Quadlet : activées par leur section [Install]
-            rc, out = run(['systemctl', 'restart' if (change or cle != 'applis') else 'start', s], timeout=600)
+            if not quadlet:
+                run(['systemctl', 'enable', s], timeout=60)
+            rc, out = run(['systemctl', 'restart' if (change or not doux) else 'start', s], timeout=600)
             if rc != 0:
                 avert.append('service %s non démarré (code %s)' % (s, rc))
                 log.append('    %s : %s' % (s, out[-300:]))
@@ -202,7 +204,7 @@ def appliquer(cfg=None, seulement=None, retour=True, journal=None):
         d = cfg['modules'][m['cle']]
         if d.get('installe') and not d.get('actif') and m['cle'] != 'parefeu':
             for s in M.services(m, d['reglages']):
-                run(['systemctl', 'stop', s] if m.get('app') and s.startswith('mcie-') else ['systemctl', 'disable', '--now', s], timeout=120)
+                run(['systemctl', 'stop', s] if (m.get('app') or m.get('quadlet')) and s.startswith('mcie-') else ['systemctl', 'disable', '--now', s], timeout=120)
     if idx and sauvegarde_dir:
         with open(os.path.join(sauvegarde_dir, 'index.json'), 'w') as f:
             json.dump(idx, f)
@@ -222,10 +224,12 @@ def etapes_installation(cle, cfg):
     r = cfg['modules'][cle]['reglages']
     deps = [d for d in m.get('requiert', []) if not cfg['modules'][d].get('installe')]
     paq = sorted(set(M.paquets(m, r)).union(*[M.paquets(M.PAR_CLE[d], cfg['modules'][d]['reglages']) for d in deps]))
-    et = []
+    from . import serveurs
+    et = serveurs.avant_apt(cfg, deps + [cle])
     if paq:
         et += [('apt-get update', ['apt-get', 'update', '-q'], APT_ENV),
                ('apt-get install %s' % ' '.join(paq), ['apt-get', 'install', '-y', '-q', '--no-install-recommends'] + paq, APT_ENV)]
+    et += serveurs.apres_apt(cfg, deps + [cle])
 
     def marquer():
         c = load_cfg()
@@ -242,7 +246,7 @@ def etapes_installation(cle, cfg):
 def etapes_retrait(cle, cfg, purger=False):
     m = M.PAR_CLE[cle]
     r = cfg['modules'][cle]['reglages']
-    if m.get('app'):
+    if m.get('app') or m.get('quadlet'):
         # unités générées par Quadlet : on les arrête, puis on retire leurs fichiers (les données restent dans /var/lib/mcie-server/apps)
         et = [('arrêt de %s' % s, ['systemctl', 'stop', s], None) for s in M.services(m, r) if s.startswith('mcie-')]
 
@@ -262,9 +266,10 @@ def etapes_retrait(cle, cfg, purger=False):
         c['modules'][cle]['actif'] = False
         c['modules'][cle]['installe'] = False
         save_cfg(c)
-        res = appliquer(c, seulement=['systeme', 'parefeu', 'fail2ban'] + (['applis'] if m.get('app') else []))
+        res = appliquer(c, seulement=['systeme', 'parefeu', 'fail2ban'] + (['applis'] if m.get('app') else [])
+                        + (['phpmyadmin'] if cle == 'mariadb10' and c['modules']['phpmyadmin'].get('actif') else []))
         return '\n'.join(('✓ ' if ok else '✗ ') + t for ok, t in res)
-    if purger:
+    if purger and M.paquets(m, r):
         et.append(('apt-get remove', ['apt-get', 'remove', '-y', '-q'] + M.paquets(m, r), APT_ENV))
     et.append(('mise à jour du pare-feu', marquer, None))
     return et

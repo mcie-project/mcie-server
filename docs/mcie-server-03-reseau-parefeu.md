@@ -1,4 +1,4 @@
-> **MCIE Server 1.0.0** · Guide 3 · 18 décembre 2026 · [PDF](pdf/mcie-server-03-reseau-parefeu.pdf) · [HTML](html/mcie-server-03-reseau-parefeu.html)
+> **MCIE Server 2.0.0** · Guide 3 · 23 décembre 2026 · [PDF](pdf/mcie-server-03-reseau-parefeu.pdf) · [HTML](html/mcie-server-03-reseau-parefeu.html)
 
 # Réseau, pare-feu et passerelle
 

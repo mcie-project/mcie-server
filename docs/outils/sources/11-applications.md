@@ -1,12 +1,12 @@
 ---
 numero: 11
-titre: Applications de gestion
+titre: Applications d'autres éditeurs
 sous: GLPI, OCS Inventory, Zabbix 8.0 LTS, Kanboard et Nextcloud Hub renforcé, dans leur dernière version
 image: captures/nextcloud.png
 ---
-# Applications de gestion
+# Applications d'autres éditeurs
 
-MCIE Server installe, publie et met à jour cinq applications de gestion. Vous pouvez les choisir **pendant l'installation de l'ISO** ou plus tard dans le portail :
+En plus des applications MCIE (guide 13), MCIE Server installe, publie et met à jour cinq applications de gestion d'autres éditeurs, dans le menu **Autres applications**. Vous pouvez les choisir **pendant l'installation de l'ISO** ou plus tard dans le portail :
 
 | Application | À quoi elle sert | Adresse par défaut |
 |---|---|---|
@@ -27,14 +27,14 @@ MCIE Server installe, publie et met à jour cinq applications de gestion. Vous p
 
 ## 2. Les choisir pendant l'installation
 
-Après le choix du **profil**, l'installateur affiche *Applications à installer (dernières versions)* : cochez avec la **barre d'espace**, validez avec *Entrée*. Le profil **Applications de gestion** les coche toutes.
+Après le choix du **profil**, l'installateur affiche *Applications à installer (dernières versions)* : cochez avec la **barre d'espace**, validez avec *Entrée*. Le profil **Applications d'autres éditeurs** les coche toutes.
 
 | Méthode | Comment |
 |---|---|
 | Installateur | question *Applications à installer* (cases à cocher) |
 | Sans questions | `APPLIS=glpi,ocs,zabbix,kanboard,nextcloud` dans `reponses.cfg` |
 | Ligne de démarrage | `mcie_applis=glpi,nextcloud` (touche *Tab* ou *e* au menu) |
-| Serveur déjà installé | portail › Assistant › profil *Applications de gestion*, ou Centre logiciel › *Installer* |
+| Serveur déjà installé | portail › Assistant › profil *Applications d'autres éditeurs*, ou Centre logiciel › *Installer* |
 | En console | `sudo sh install.sh --applis glpi,zabbix` ou `sudo mcie-server --installer-modules nextcloud` |
 
 Les applications sont installées au **premier démarrage**, après MCIE Server (comptez 5 à 15 minutes de plus selon la connexion). Les modules nécessaires — **Serveur web** et **Conteneurs** — sont ajoutés automatiquement.

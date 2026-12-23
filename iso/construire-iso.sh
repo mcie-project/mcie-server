@@ -67,7 +67,7 @@ fi
 echo "== MCIE Server $VERSION copié dans /mcie"
 rm -rf "$ISO/mcie"
 mkdir -p "$ISO/mcie/mcie-server-$VERSION"
-for f in mcserver install.sh mcie-server-admin.service LISEZ-MOI.md bureau systeme; do
+for f in mcserver install.sh mcie-server-admin.service LISEZ-MOI.md bureau systeme guides applis-mcie; do
 	[ -e "$APP/$f" ] && cp -r "$APP/$f" "$ISO/mcie/mcie-server-$VERSION/"
 done
 find "$ISO/mcie" -name __pycache__ -type d -prune -exec rm -rf {} +

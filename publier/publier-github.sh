@@ -140,7 +140,7 @@ git tag -f "$TAG" >/dev/null
 # --- 5. envoi
 echo "== 5. Envoi vers GitHub (peut prendre plusieurs minutes : ≈ 30 Mo)"
 git push -u origin "$BRANCHE" || stop "envoi refusé : vérifiez l'identification (compte ${DEPOT%%/*}) et vos droits sur $DEPOT."
-git push -f origin "refs/tags/$TAG" >/dev/null 2>&1 && echo "   étiquette $TAG envoyée"
+git push -f origin "refs/tags/$TAG" && echo "   étiquette $TAG envoyée : Release créée et construction de l'ISO lancée" || stop "étiquette $TAG refusée : sans elle, pas de Release ni d'ISO (voir le message ci-dessus)."
 
 echo
 echo "Terminé : https://github.com/$DEPOT"

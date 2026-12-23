@@ -54,6 +54,15 @@ def main():
     with zipfile.ZipFile(os.path.join(TEL, n3), 'w') as z:
         for d in ('pdf', 'html', 'txt'):
             ajouter(z, os.path.join(RACINE, 'docs', d), 'mcie-server-%s-documentation/%s' % (V, d))
+    # 3 bis. guide d'installation et de mise à jour seul
+    n4 = 'mcie-server-%s-debian13-guide-installation-mise-a-jour.zip' % V
+    with zipfile.ZipFile(os.path.join(TEL, n4), 'w') as z:
+        g = 'mcie-server-%s-guide-installation-mise-a-jour' % V
+        for f in ('pdf/mcie-server-annexe-installation-mise-a-jour.pdf', 'html/mcie-server-annexe-installation-mise-a-jour.html', 'mcie-server-annexe-installation-mise-a-jour.md'):
+            ajouter(z, os.path.join(RACINE, 'docs', f), g + '/' + os.path.basename(f))
+    rel = os.path.join(RACINE, 'RELEASE-v%s.md' % V)
+    if os.path.exists(rel):
+        open(os.path.join(TEL, os.path.basename(rel)), 'wb').write(open(rel, 'rb').read())
     # 4. script autonome : le kit ISO dans un seul fichier .sh
     buf = io.BytesIO()
     with tarfile.open(fileobj=buf, mode='w:gz') as t:
@@ -81,13 +90,15 @@ def main():
         '| `%s` | application (portail, install.sh, outils, bureau) + guides PDF : `unzip` puis `sudo sh install.sh` |\n'
         '| `%s` | kit de fabrication de l\'ISO, application et guides compris |\n'
         '| `%s` | documentation complète : PDF, HTML, texte |\n'
+        '| `mcie-server-%s-debian13-guide-installation-mise-a-jour.zip` | guide d\'installation et de mise à jour (PDF, HTML, Markdown) |\n'
+        '| `RELEASE-v%s.md` | notes de version pour la Release GitHub |\n'
         '| `fabriquer-iso-mcie-server.sh` | fabrique l\'ISO sans cloner le dépôt : `sh fabriquer-iso-mcie-server.sh debian-13.X.0-amd64-netinst.iso` |\n'
         '| `SHA256SUMS` | sommes de contrôle : `sha256sum -c SHA256SUMS` |\n\n'
         'Chaque fichier fait moins de 25 Mo. L\'ISO (environ 800 Mo) est publiée dans les Releases : '
-        'https://github.com/mcie-project/mcie-server/releases\n' % (V, n1, n2, n3))
+        'https://github.com/mcie-project/mcie-server/releases\n' % (V, n1, n2, n3, V, V))
     with open(os.path.join(TEL, 'SHA256SUMS'), 'w') as f:
         for n in sorted(os.listdir(TEL)):
-            if n not in ('SHA256SUMS', 'LISEZ-MOI.md'):
+            if n not in ('SHA256SUMS', 'LISEZ-MOI.md') and not n.startswith('RELEASE-'):
                 f.write('%s  %s\n' % (hashlib.sha256(open(os.path.join(TEL, n), 'rb').read()).hexdigest(), n))
     for n in sorted(os.listdir(TEL)):
         print('%8.1f Mo  %s' % (os.path.getsize(os.path.join(TEL, n)) / 1e6, n))

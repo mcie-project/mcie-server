@@ -98,6 +98,11 @@ def reparer(cfg=None):
         if d.get('actif') and d.get('installe'):
             manq += [p for p in M.paquets(m, d['reglages']) if not pkg_installe(p)]
     if manq:
+        from . import serveurs
+        actifs = [m['cle'] for m in M.CATALOGUE if cfg['modules'][m['cle']].get('actif') and cfg['modules'][m['cle']].get('installe')]
+        for lib, cmd, env in serveurs.avant_apt(cfg, actifs):
+            rc, out = run(cmd, timeout=600, env=env)
+            L.append(('✓ ' if rc == 0 else '✗ ') + lib)
         run(['apt-get', 'update', '-q'], timeout=600, env=APT_ENV)
         rc, out = run(['apt-get', 'install', '-y', '-q', '--no-install-recommends'] + sorted(set(manq)), timeout=3600, env=APT_ENV)
         L.append(('✓ ' if rc == 0 else '✗ ') + 'paquets réinstallés : %s' % ', '.join(sorted(set(manq))))

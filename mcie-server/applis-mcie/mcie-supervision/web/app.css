@@ -1,0 +1,11 @@
+/* MCIE Supervision */
+.grav{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:.8rem;white-space:nowrap;padding:1px 9px;border-radius:99px;border:1px solid currentColor}
+.g0{color:#a9bad6}.g1{color:#59b7ff}.g2{color:#ffc35a}.g3{color:#ff9a4d}.g4{color:#ff7a8f}.g5{color:#fff;background:#c2123f;border-color:#ff5c7a}.gr{color:var(--ok)}
+.mur{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.mur a{display:block;padding:9px 11px;border-radius:9px;border:1px solid var(--line2);border-left:5px solid var(--e,#6c7f9e);background:var(--card);text-decoration:none;color:#fff;font-weight:600;overflow-wrap:anywhere}.mur a:hover{border-color:var(--cyan)}.mur a small{display:block;color:var(--muted);font-weight:400}
+.e-ok{--e:#3ddc97}.e-inconnu{--e:#6c7f9e}.e-inactif{--e:#33486e;opacity:.65}.e-maint{--e:#59b7ff}.e-p0,.e-p1{--e:#59b7ff}.e-p2{--e:#ffc35a}.e-p3{--e:#ff9a4d}.e-p4,.e-p5{--e:#ff5c7a}.mur a.e-p4,.mur a.e-p5{background:#3a1020;border-color:#ff5c7a}
+.pt{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--e,#6c7f9e);margin-right:7px;vertical-align:-1px}
+svg.mini{width:110px;height:24px;display:block}svg.mini path{fill:none;stroke:var(--s1);stroke-width:1.5}
+.gx{position:relative}.gx svg{display:block;width:100%;height:auto;touch-action:pan-y}.gx text{fill:var(--muted);font-size:11px}.gx .leg{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:.87rem;margin-top:6px}.gx .leg i{display:inline-block;width:14px;height:3px;margin-right:6px;vertical-align:middle}
+.carte-r{overflow:auto;border:1px solid var(--line2);border-radius:12px;background:#050c1b}.carte-r svg{display:block}.carte-r text{fill:#e4eeff;font-size:13px;text-anchor:middle;paint-order:stroke;stroke:#050c1b;stroke-width:4px}.carte-r .val{font-size:11px;fill:#9fd8ff}.carte-r g.n{cursor:pointer}.carte-r.edit g.n{cursor:move}
+body.mural aside,body.mural header{display:none}body.mural .app{grid-template-columns:minmax(0,1fr)}body.mural main{max-width:none}
+.barre input[type=datetime-local]{width:auto}.carte-r circle{pointer-events:none}

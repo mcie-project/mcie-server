@@ -1,0 +1,13 @@
+{
+ "nom": "MCIE Server",
+ "prefixe": "mcie-server-",
+ "slug": "mcie-server",
+ "licence": "GPL-3.0",
+ "couverture": "captures/tableau-de-bord.png",
+ "manuels": [
+  {"cle": "manuel-1-installation-iso", "titre": "Manuel 1 — Installer et configurer l'ISO", "sous": "Installation, premiers pas, mise en service et mise à jour", "guides": [0, 1, 2], "annexes": ["annexe-installation-mise-a-jour"], "image": "04-iso.svg"},
+  {"cle": "manuel-2-mcie-server", "titre": "Manuel 2 — MCIE Server", "sous": "Réseau, annuaire, services, serveurs web, sécurité et exploitation", "guides": [3, 4, 5, 6, 12, 7, 8, 10], "image": "01-architecture.svg"},
+  {"cle": "manuel-3-applications", "titre": "Manuel 3 — Les applications", "sous": "Applications MCIE et applications d'autres éditeurs", "guides": [13, 11], "image": "captures/mcie-visio.png"},
+  {"cle": "manuel-4-creation-iso", "titre": "Manuel 4 — Créer l'ISO", "sous": "Pour le mainteneur : fabriquer, tester et publier l'ISO", "guides": [9], "image": "04-iso.svg"}
+ ]
+}

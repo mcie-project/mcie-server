@@ -52,7 +52,7 @@ if [ -f "$AUTO" ]; then
 		printf '%s' "$DOMAINE" > "$REP/domaine"
 		printf '%s' "$HOTE" > "$REP/hostname"
 		printf '%s' "${PROFIL:-fichiers}" > "$REP/profil"
-		A=$(lire APPLIS | tr -d ' ' | tr 'A-Z' 'a-z'); [ -n "$A" ] && printf '%s' "$A" > "$REP/applis"
+		A=$(lire APPLIS | tr -d ' ' | tr 'A-Z-' 'a-z_'); [ -n "$A" ] && printf '%s' "$A" > "$REP/applis"
 		if [ ${#P1} -ge 12 ]; then printf '%s' "$P1" > "$REP/mdp"; fi
 		E=$(lire EMAIL_LE | tr -d ' '); [ -n "$E" ] && printf '%s' "$E" > "$REP/email_le"
 		: > "$REP/fait"
@@ -77,10 +77,10 @@ if [ -z "$P" ]; then
 	db_go || true
 	db_get mcie/profil; P="$RET"
 fi
-case "$P" in fichiers|passerelle|ad|web|complet|applis|aucun) ;; *) P=fichiers ;; esac
+case "$P" in fichiers|passerelle|ad|web|webcomplet|complet|mcie|applis|aucun) ;; *) P=fichiers ;; esac
 
 # 1 bis. Applications (GLPI, OCS Inventory, Zabbix, Kanboard, Nextcloud), dernières versions
-APPLIS=$(noyau mcie_applis | tr -c 'a-z,\n' ',')
+APPLIS=$(noyau mcie_applis | tr -c 'a-z0-9_,\n' ',')
 if [ -z "$APPLIS" ]; then
 	db_input critical mcie/applis || true
 	db_go || true

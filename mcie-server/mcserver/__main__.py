@@ -15,6 +15,9 @@ def installer_modules(cles):
             return 1
     cles = M.avec_dependances(cles)
     paq = sorted(set(p for c in cles for p in M.paquets(M.PAR_CLE[c], cfg['modules'][c]['reglages'])))
+    from . import serveurs
+    if not etapes(serveurs.avant_apt(cfg, cles)):
+        return 1
     if paq:
         print('== Paquets : %s' % ' '.join(paq), flush=True)
         run(['apt-get', 'update', '-q'], timeout=900, env=APT_ENV)
@@ -23,11 +26,33 @@ def installer_modules(cles):
         if rc != 0:
             print('Installation des paquets en échec (code %s).' % rc)
             return 1
+    if not etapes(serveurs.apres_apt(cfg, cles)):
+        return 1
     cfg = load_cfg()
     for c in cles:
         cfg['modules'][c]['installe'] = cfg['modules'][c]['actif'] = True
     save_cfg(cfg)
     return 0
+
+
+def etapes(lst):
+    """Exécute des étapes (libellé, commande | fonction, env) en console ; False au premier échec."""
+    for lib, cmd, env in lst:
+        print('== %s' % lib, flush=True)
+        if callable(cmd):
+            try:
+                print(cmd())
+            except Exception as ex:  # noqa
+                print('Échec : %s' % ex)
+                return False
+            continue
+        rc, out = run(cmd, timeout=3600, env=env)
+        if out:
+            print(out[-2000:])
+        if rc != 0:
+            print('Échec (code %s).' % rc)
+            return False
+    return True
 
 
 def assistant():
@@ -90,7 +115,7 @@ def main():
     ap.add_argument('--module', default='', help='avec --apply : seulement ces lots (ex. parefeu,dhcpdns)')
     ap.add_argument('--sans-retour', action='store_true', help='avec --apply : pas de retour arrière automatique (console locale)')
     ap.add_argument('--installer-modules', default='', help='installe et active des modules (ex. partages,parefeu) puis quitte')
-    ap.add_argument('--profil', default='', help='installe un profil (fichiers, passerelle, ad, web, complet, applis) puis quitte ; combinable avec --installer-modules')
+    ap.add_argument('--profil', default='', help='installe un profil (fichiers, passerelle, ad, web, webcomplet, complet, mcie, applis) puis quitte ; combinable avec --installer-modules')
     ap.add_argument('--hostname', default='')
     ap.add_argument('--domaine', default='')
     ap.add_argument('--diagnostic', action='store_true')
@@ -170,7 +195,7 @@ def main():
         return 0
     if a.profil or a.installer_modules:
         from .pages import PROFILS
-        cles = (list(PROFILS[a.profil][1]) if a.profil in PROFILS else []) + [x.strip() for x in a.installer_modules.split(',') if x.strip()]
+        cles = (list(PROFILS[a.profil][1]) if a.profil in PROFILS else []) + [x.strip().replace('-', '_') for x in a.installer_modules.split(',') if x.strip()]
         if a.profil == 'ad':
             c2 = load_cfg()
             c2['modules']['annuaire']['reglages']['mode'] = 'ad'

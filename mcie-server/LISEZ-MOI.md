@@ -1,4 +1,4 @@
-# MCIE Server 1.0.0 — application
+# MCIE Server 2.0.0 — application
 
 Portail d'administration web d'un serveur d'infrastructure **Debian 13** (successeur libre de NethServer 7).
 

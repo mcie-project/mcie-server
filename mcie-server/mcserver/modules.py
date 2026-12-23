@@ -10,11 +10,50 @@ Chaque module est décrit de façon déclarative :
 
 Champ : (clé, libellé, type, défaut, aide, options)  — types : voir core.valider().
 """
-import copy
+import copy, re
 
 ZONES = [('vert', 'Vert — réseau local (LAN)'), ('rouge', 'Rouge — Internet (WAN)'),
          ('bleu', 'Bleu — invités / Wi-Fi'), ('orange', 'Orange — DMZ (serveurs exposés)')]
 ZONES_ACCES = [('vert', 'réseau local (vert)'), ('vert+bleu', 'réseau local et invités'), ('tous', 'tout le monde (Internet compris)')]
+
+
+# PHP : Debian 13 fournit la 8.4 ; les autres versions viennent du dépôt d'Ondřej Surý (packages.sury.org), ajouté seulement si on les choisit
+VERSIONS_PHP = ['7.4', '8.0', '8.1', '8.2', '8.3', '8.4', '8.5']
+PHP_DEBIAN = '8.4'
+PHP_FIN = {'7.4': 'fin de support : nov. 2022', '8.0': 'fin de support : nov. 2023', '8.1': 'fin de support : déc. 2025',
+           '8.2': 'sécurité jusqu\'à déc. 2026', '8.3': 'sécurité jusqu\'à déc. 2027', '8.4': 'version de Debian 13, sécurité jusqu\'à déc. 2028',
+           '8.5': 'sécurité jusqu\'à déc. 2029'}
+CHOIX_PHP = [('', 'sans PHP'), ('defaut', 'version par défaut')] + [(v, 'PHP %s' % v) for v in VERSIONS_PHP]
+EXT_PHP = ['fpm', 'cli', 'common', 'mysql', 'curl', 'gd', 'intl', 'mbstring', 'xml', 'zip', 'bcmath', 'opcache']
+
+
+def paquets_php(r):
+    p = []
+    plus = [x for x in re.split(r'[\s,;]+', (r.get('extensions') or '').lower()) if re.match(r'^[a-z0-9][a-z0-9-]{0,30}$', x)]
+    for v in versions_php(r):
+        # json est séparé seulement en 7.4 ; en 8.5, opcache fait partie du cœur de PHP
+        ext = [x for x in EXT_PHP if not (v == '8.5' and x == 'opcache')] + (['json'] if v == '7.4' else []) + plus
+        p += ['php%s-%s' % (v, x) for x in dict.fromkeys(ext)]
+    return p
+
+
+def versions_php(r):
+    return [v for v in VERSIONS_PHP if r.get('v' + v.replace('.', ''))]
+
+
+# Applications MCIE embarquées dans MCIE Server : (clé du module, dossier, titre, port du portail, résumé)
+APPLIS_MCIE = [
+    ('mcie_itsm', 'mcie-itsm', 'MCIE ITSM', 10980, 'assistance (tickets, incidents, demandes), parc informatique, inventaire avec GLPI Agent, '
+     'contrats, licences, base de connaissances, catalogue de services ; inspiré de GLPI.'),
+    ('mcie_supervision', 'mcie-supervision', 'MCIE Supervision', 10970, 'supervision des serveurs, du réseau et des sites (ping, TCP, HTTP, SNMP, '
+     'agent MCIE ou Zabbix), problèmes, alertes, graphiques, cartes, disponibilité ; inspiré de Zabbix.'),
+    ('mcie_kanban', 'mcie-kanban', 'MCIE Kanban', 10960, 'projets en tableaux Kanban : tâches, sous-tâches, échéances, chronomètre, '
+     'automatismes, analyses, lien public ; inspiré de Kanboard.'),
+    ('mcie_visio', 'mcie-visio', 'MCIE Visio', 10950, 'visioconférence dans le navigateur : réunions planifiées, invités par lien, partage d\'écran, '
+     'tchat, tableau blanc, sondages, relais coturn ; inspiré de Jitsi Meet.'),
+    ('mcie_cloud', 'mcie-cloud', 'MCIE Cloud', 10940, 'fichiers et partages, liens publics, versions, corbeille, dossier réseau WebDAV, '
+     'agendas, contacts, tâches et notes ; inspiré de Nextcloud.'),
+]
 
 
 def C(cle, lib, typ='texte', defaut='', aide='', **opts):
@@ -257,10 +296,10 @@ CATALOGUE = [
      'listes': {}},
 
     # ------------------------------------------------------------------ services
-    {'cle': 'web', 'titre': 'Serveur web et proxy inverse', 'groupe': 'Services', 'icone': 'web',
+    {'cle': 'web', 'titre': 'Apache : serveur web et proxy inverse', 'groupe': 'Serveurs web et bases de données', 'icone': 'web',
      'ns7': 'Web server (Apache virtual hosts, PHP, Let\'s Encrypt) + Reverse proxy',
-     'resume': 'Sites web Apache (hôtes virtuels, PHP-FPM, HTTPS Let\'s Encrypt automatique) et proxy inverse vers '
-               'les applications du réseau (NAS, caméras, Nextcloud…), WebSocket compris.',
+     'resume': 'Sites web Apache 2.4 (hôtes virtuels, PHP-FPM avec la version de PHP de votre choix par site, HTTPS Let\'s Encrypt automatique) '
+               'et proxy inverse vers les applications du réseau (NAS, caméras, Nextcloud…), WebSocket compris.',
      'paquets': ['apache2', 'php-fpm', 'certbot'], 'services': ['apache2'],
      'ports': [('80', 'tcp', 'HTTP'), ('443', 'tcp', 'HTTPS')], 'zones': 'tous',
      'reglages': [
@@ -274,7 +313,7 @@ CATALOGUE = [
              C('nom', 'Nom du site', 'fqdn', '', 'ex. www.inframcie.fr', requis=True),
              C('alias', 'Autres noms', 'fqdns', '', 'ex. inframcie.fr'),
              C('dossier', 'Dossier', 'chemin', '', 'vide : /var/www/vhosts/NOM'),
-             C('php', 'PHP', 'bool', True),
+             C('php', 'PHP', 'choix', 'defaut', 'versions installées dans le module PHP', choix=CHOIX_PHP),
              C('https', 'HTTPS (Let\'s Encrypt si possible)', 'bool', True),
              C('acces', 'Accessible depuis', 'choix', 'tous', '', choix=ZONES_ACCES),
          ]},
@@ -287,9 +326,9 @@ CATALOGUE = [
          ]},
      }},
 
-    {'cle': 'bdd', 'titre': 'Bases de données', 'groupe': 'Services', 'icone': 'bdd',
+    {'cle': 'bdd', 'titre': 'MariaDB 11.8 et PostgreSQL', 'groupe': 'Serveurs web et bases de données', 'icone': 'bdd',
      'ns7': 'MySQL / MariaDB, PostgreSQL (+ phpMyAdmin)',
-     'resume': 'MariaDB et PostgreSQL : création des bases et des comptes, accès réseau local facultatif, '
+     'resume': 'MariaDB 11.8 et PostgreSQL 17 de Debian 13 : création des bases et des comptes, accès réseau local facultatif, '
                'sauvegarde automatique avec le module Sauvegarde.',
      'paquets_option': {'mariadb': ['mariadb-server', 'mariadb-client'], 'postgresql': ['postgresql']},
      'services_option': {'mariadb': ['mariadb'], 'postgresql': ['postgresql']},
@@ -363,7 +402,7 @@ CATALOGUE = [
      'listes': {}},
 
     # ------------------------------------------------------------------ applications (conteneurs officiels, dernière version)
-    {'cle': 'glpi', 'titre': 'GLPI (parc et assistance)', 'groupe': 'Applications', 'icone': 'appli', 'app': True,
+    {'cle': 'glpi', 'titre': 'GLPI (parc et assistance)', 'groupe': 'Autres applications', 'icone': 'appli', 'app': True,
      'ns7': '(application tierce)',
      'resume': 'GLPI, dernière version (image officielle glpi/glpi) : gestion du parc informatique, assistance (tickets), '
                'inventaire natif des postes, contrats, licences ; base MariaDB dédiée, tâches planifiées, mise à jour automatique.',
@@ -372,7 +411,7 @@ CATALOGUE = [
                   C('acces', 'Accessible depuis', 'choix', 'vert', '', choix=ZONES_ACCES)],
      'listes': {}},
 
-    {'cle': 'ocs', 'titre': 'OCS Inventory', 'groupe': 'Applications', 'icone': 'appli', 'app': True,
+    {'cle': 'ocs', 'titre': 'OCS Inventory', 'groupe': 'Autres applications', 'icone': 'appli', 'app': True,
      'ns7': '(application tierce)',
      'resume': 'OCS Inventory NG, dernière version (image officielle) : inventaire matériel et logiciel automatique des postes '
                'Windows, Linux et macOS par agent, télédéploiement ; relié à GLPI par le plugin OCS.',
@@ -381,7 +420,7 @@ CATALOGUE = [
                   C('acces', 'Accessible depuis', 'choix', 'vert', 'les agents des postes doivent pouvoir joindre cette adresse', choix=ZONES_ACCES)],
      'listes': {}},
 
-    {'cle': 'zabbix', 'titre': 'Zabbix (supervision)', 'groupe': 'Applications', 'icone': 'appli', 'app': True,
+    {'cle': 'zabbix', 'titre': 'Zabbix (supervision)', 'groupe': 'Autres applications', 'icone': 'appli', 'app': True,
      'ns7': '(application tierce)',
      'resume': 'Zabbix 8.0 LTS (images officielles) : supervision des serveurs, du réseau, du NAS, des imprimantes (agent, SNMP), '
                'tableaux de bord, alertes ; agent Zabbix (paquet Debian) installé sur ce serveur.',
@@ -392,7 +431,7 @@ CATALOGUE = [
                   C('version', 'Version de Zabbix', 'choix', '8.0', 'LTS : 5 ans de support', choix=[('8.0', '8.0 LTS (conseillée)'), ('7.0', '7.0 LTS')])],
      'listes': {}},
 
-    {'cle': 'kanboard', 'titre': 'Kanboard (projets)', 'groupe': 'Applications', 'icone': 'appli', 'app': True,
+    {'cle': 'kanboard', 'titre': 'Kanboard (projets)', 'groupe': 'Autres applications', 'icone': 'appli', 'app': True,
      'ns7': '(application tierce)',
      'resume': 'Kanboard, dernière version (image officielle) : gestion de projets en tableaux Kanban, tâches, sous-tâches, '
                'échéances, rapports ; léger et simple.',
@@ -401,7 +440,7 @@ CATALOGUE = [
                   C('acces', 'Accessible depuis', 'choix', 'vert', '', choix=ZONES_ACCES)],
      'listes': {}},
 
-    {'cle': 'nextcloud', 'titre': 'Nextcloud Hub (cloud amélioré)', 'groupe': 'Applications', 'icone': 'appli', 'app': True,
+    {'cle': 'nextcloud', 'titre': 'Nextcloud Hub (cloud amélioré)', 'groupe': 'Autres applications', 'icone': 'appli', 'app': True,
      'ns7': 'Nextcloud, Collabora Online',
      'resume': 'Nextcloud Hub, dernière version, en version renforcée : cache Redis, tâches de fond par cron, MariaDB dédiée, '
                'Nextcloud Office (Collabora) pour éditer les documents en ligne, agendas, contacts, Deck, notes, double authentification, '
@@ -416,6 +455,71 @@ CATALOGUE = [
                     'noms des applications de l\'App Store Nextcloud')],
      'listes': {}},
 
+
+    # ------------------------------------------------------------------ serveurs web, Java, PHP et bases (2.0)
+    {'cle': 'php', 'titre': 'PHP (versions 7.4 à 8.5)', 'groupe': 'Serveurs web et bases de données', 'icone': 'web',
+     'ns7': 'PHP 7.x (Software Collections)',
+     'resume': 'Plusieurs versions de PHP côte à côte, chacune avec son PHP-FPM : 8.4 de Debian 13, et 7.4, 8.0, 8.1, 8.2, 8.3, 8.5 '
+               'depuis le dépôt d\'Ondřej Surý (ajouté seulement si vous en cochez une). Chaque site Apache ou Nginx choisit sa version.',
+     'paquets_fn': paquets_php, 'services_fn': lambda r: ['php%s-fpm' % v for v in versions_php(r)],
+     'reglages': [C('v' + v.replace('.', ''), 'PHP %s (%s)' % (v, PHP_FIN[v]), 'bool', v == PHP_DEBIAN) for v in VERSIONS_PHP] + [
+         C('defaut', 'Version par défaut', 'choix', PHP_DEBIAN, 'commande « php » et sites réglés sur « version par défaut »', choix=[(v, 'PHP %s' % v) for v in VERSIONS_PHP]),
+         C('extensions', 'Extensions supplémentaires', 'texte', '', 'ex. ldap soap pgsql apcu redis imagick (installées pour chaque version)'),
+         C('memoire', 'memory_limit', 'texte', '256M'), C('envoi', 'upload_max_filesize et post_max_size', 'texte', '64M'),
+         C('duree', 'max_execution_time (secondes)', 'entier', 120, mini=10, maxi=3600)],
+     'listes': {}},
+
+    {'cle': 'nginx', 'titre': 'Nginx', 'groupe': 'Serveurs web et bases de données', 'icone': 'web', 'ns7': '(nouveau)',
+     'resume': 'Serveur web Nginx 1.26 de Debian 13 : sites statiques ou PHP (version au choix), proxy inverse avec WebSocket, HTTPS. '
+               'Avec Apache sur la même machine, Nginx écoute sur d\'autres ports (8081 et 8444 par défaut).',
+     'paquets': ['nginx'], 'services': ['nginx'],
+     'ports': [('port_http', 'tcp', 'HTTP'), ('port_https', 'tcp', 'HTTPS')], 'zones': 'tous',
+     'reglages': [C('port_http', 'Port HTTP', 'port', 8081, '80 seulement si Apache n\'est pas installé'),
+                  C('port_https', 'Port HTTPS', 'port', 8444, '443 seulement si Apache n\'est pas installé'),
+                  C('rediriger_https', 'Rediriger HTTP vers HTTPS', 'bool', True)],
+     'listes': {'sites': {'titre': 'Sites Nginx', 'id': 'nom', 'champs': [
+         C('nom', 'Nom du site', 'fqdn', '', 'ex. app.inframcie.fr', requis=True),
+         C('alias', 'Autres noms', 'fqdns', ''),
+         C('dossier', 'Dossier', 'chemin', '', 'vide : /var/www/nginx/NOM'),
+         C('cible', 'ou proxy inverse vers', 'url', '', 'ex. http://127.0.0.1:3000 (vide : fichiers du dossier)'),
+         C('php', 'PHP', 'choix', '', '', choix=CHOIX_PHP),
+         C('https', 'HTTPS', 'bool', True),
+         C('acces', 'Accessible depuis', 'choix', 'tous', '', choix=ZONES_ACCES),
+     ]}}},
+
+    {'cle': 'tomcat', 'titre': 'Apache Tomcat', 'groupe': 'Serveurs web et bases de données', 'icone': 'web', 'ns7': '(nouveau)',
+     'resume': 'Serveur d\'applications Java Tomcat 10.1 ou 11 de Debian 13 (OpenJDK 21) : déposez vos fichiers .war ou utilisez '
+               'le gestionnaire web. Publié en HTTPS par Apache sous son propre nom (tomcat.DOMAINE).',
+     'paquets_fn': lambda r: ['tomcat%s' % r.get('version', '10')] + (['tomcat%s-admin' % r.get('version', '10')] if r.get('gestionnaire') else []),
+     'services_fn': lambda r: ['tomcat%s' % r.get('version', '10')], 'requiert': ['web'],
+     'reglages': [C('version', 'Version', 'choix', '10', '', choix=[('10', 'Tomcat 10.1 (Jakarta EE 10)'), ('11', 'Tomcat 11 (Jakarta EE 11)')]),
+                  C('nom', 'Adresse (nom DNS)', 'texte', '', 'vide : tomcat.DOMAINE'),
+                  C('acces', 'Accessible depuis', 'choix', 'vert', '', choix=ZONES_ACCES),
+                  C('port', 'Port interne (127.0.0.1)', 'port', 8080),
+                  C('memoire', 'Mémoire maximale de Java (Mo)', 'entier', 768, mini=128, maxi=65536),
+                  C('gestionnaire', 'Gestionnaire web (Manager et Host Manager)', 'bool', True)],
+     'listes': {}},
+
+    {'cle': 'mariadb10', 'titre': 'MariaDB 10.11 LTS', 'groupe': 'Serveurs web et bases de données', 'icone': 'bdd', 'ns7': 'MariaDB 10 (Software Collections)',
+     'resume': 'MariaDB 10.11 LTS (support jusqu\'en février 2028) pour les applications qui ne fonctionnent pas encore avec la 11.8 de Debian 13 : '
+               'image officielle MariaDB en conteneur, mise à jour de sécurité chaque nuit, port 3307 pour cohabiter avec la 11.8.',
+     'paquets': [], 'services': ['mcie-mariadb10-db'], 'requiert': ['conteneurs'], 'quadlet': True,
+     'ports_option': {'reseau': [('port', 'tcp', 'MariaDB 10.11')]}, 'zones': 'vert',
+     'reglages': [C('port', 'Port', 'port', 3307, '3306 seulement si MariaDB 11.8 n\'est pas installé'),
+                  C('reseau', 'Accessible depuis le réseau local', 'bool', False)],
+     'listes': {'bases': {'titre': 'Bases et comptes', 'id': 'nom', 'champs': [
+         C('nom', 'Nom de la base', 'nom', '', 'lettres, chiffres, souligné', requis=True),
+         C('utilisateur', 'Compte', 'nom', '', 'vide : même nom que la base'),
+         C('mdp', 'Mot de passe', 'mdp', '', 'vide : généré (affiché dans la liste)')]}}},
+
+    {'cle': 'phpmyadmin', 'titre': 'phpMyAdmin', 'groupe': 'Serveurs web et bases de données', 'icone': 'bdd', 'ns7': 'phpMyAdmin',
+     'resume': 'phpMyAdmin 5.2 de Debian 13 pour gérer MariaDB 11.8 et MariaDB 10.11 depuis le navigateur : https://SERVEUR/phpmyadmin, '
+               'en HTTPS seulement, réservé aux zones choisies.',
+     'paquets': ['phpmyadmin', 'dbconfig-no-thanks'], 'services': [], 'requiert': ['web', 'php'],
+     'reglages': [C('acces', 'Accessible depuis', 'choix', 'vert', '', choix=ZONES_ACCES)],
+     'listes': {}},
+
+    # ------------------------------------------------------------------ applications MCIE embarquées (2.0)
     # ------------------------------------------------------------------ exploitation
     {'cle': 'sauvegarde', 'titre': 'Sauvegarde', 'groupe': 'Exploitation', 'icone': 'sauvegarde', 'actif_defaut': True,
      'ns7': 'Backup (configuration + data: Duplicity, Restic, rsync; USB, NFS, CIFS, SFTP, S3, B2, WebDAV)',
@@ -496,6 +600,18 @@ CATALOGUE = [
                   C('nettoyer', 'Supprimer les paquets devenus inutiles', 'bool', True)],
      'listes': {}},
 ]
+for _c, _s, _t, _p, _r in APPLIS_MCIE:
+    CATALOGUE.insert(next(i for i, m in enumerate(CATALOGUE) if m['groupe'] == 'Autres applications'), {
+        'cle': _c, 'titre': _t, 'groupe': 'Applications MCIE', 'icone': 'appli', 'mcie': _s, 'port_mcie': _p, 'ns7': '(application MCIE)',
+        'resume': '%s : %s Installée depuis MCIE Server, sans connexion à GitHub ; portail https://SERVEUR:%d.' % (_t, _r, _p),
+        'paquets': [], 'services': [_s] + (['%s-relais' % _s] if _c == 'mcie_visio' else []),
+        'ports': [(str(_p), 'tcp', 'portail')] + ([('3478', 'tcp+udp', 'relais vidéo'), ('49160-49400', 'udp', 'vidéo relayée')] if _c == 'mcie_visio' else []),
+        'zones': 'vert',
+        'reglages': [C('acces', 'Accessible depuis', 'choix', 'vert', 'qui peut ouvrir le portail', choix=ZONES_ACCES),
+                     C('organisation', 'Organisation', 'texte', '', 'vide : celle du serveur ; utilisée à la première installation')] + (
+            [C('ip_publique', 'Adresse IP publique', 'ip4', '', 'pour des participants sur Internet, derrière une box ; puis « Mettre à jour »')] if _c == 'mcie_visio' else []),
+        'listes': {}})
+MCIE_PAR_CLE = {c: s for c, s, _t, _p, _r in APPLIS_MCIE}
 
 PAR_CLE = {m['cle']: m for m in CATALOGUE}
 GROUPES = []
@@ -521,6 +637,9 @@ def completer(cfg):
         l = d.setdefault('listes', {})
         for k in m['listes']:
             l.setdefault(k, [])
+    for el in mods.get('web', {}).get('listes', {}).get('sites', []):
+        if isinstance(el.get('php'), bool):
+            el['php'] = 'defaut' if el['php'] else ''
     return cfg
 
 
@@ -543,6 +662,8 @@ def _option_actives(m, r):
 def paquets(m, r):
     """Paquets Debian nécessaires au module avec ses réglages actuels."""
     p = list(m.get('paquets', []))
+    if m.get('paquets_fn'):
+        p += m['paquets_fn'](r)
     p += (m.get('paquets_mode') or {}).get(r.get('mode'), [])
     for o, lst in (m.get('paquets_option') or {}).items():
         if r.get(o):
@@ -552,6 +673,8 @@ def paquets(m, r):
 
 def services(m, r):
     s = list(m.get('services', []))
+    if m.get('services_fn'):
+        s += m['services_fn'](r)
     s += (m.get('services_mode') or {}).get(r.get('mode'), [])
     for o, lst in (m.get('services_option') or {}).items():
         if r.get(o):

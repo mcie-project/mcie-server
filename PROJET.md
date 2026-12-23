@@ -33,6 +33,7 @@ NethServer 7 a longtemps été la solution simple pour monter un serveur de PME 
 | `core.py` | configuration, validation des saisies, exécution des commandes (jamais de shell), tâches de fond, mots de passe PBKDF2, TOTP, audit |
 | `modules.py` | **catalogue déclaratif** des 30 modules : paquets, services, ports et zones, champs des formulaires et des listes |
 | `gen.py` | **générateurs** : nftables, Samba, dnsmasq, WireGuard, OpenVPN, Apache, MariaDB, PostgreSQL, Squid, Suricata, bouclier, fail2ban, restic, ClamAV, chrony, vsftpd, NUT, snmpd, CUPS, Prosody, vnStat, unattended-upgrades, système (nom, hosts, résolveur, SSH, sysctl, journald), réseau (`/etc/network/interfaces`) |
+| `serveurs.py` | **2.0** : PHP 7.4 à 8.5 (dépôt Sury et priorités APT), Nginx, Tomcat, MariaDB 10.11 en conteneur, phpMyAdmin, installation et mise à jour des applications MCIE embarquées (`applis-mcie/`) |
 | `applis.py` | **applications** GLPI, OCS Inventory, Zabbix, Kanboard, Nextcloud : unités Quadlet (pods Podman), bases MariaDB dédiées, secrets générés, hôtes virtuels HTTPS, script `mcie-applis` (état, mise à jour, finalisation de Nextcloud, export des bases) |
 | `apply.py` | écriture atomique → commandes préalables → vérification → retour à l'ancien contenu ou redémarrage des services ; retour arrière programmé (`systemd-run`) ; installation / retrait des modules |
 | `comptes.py` | utilisateurs et groupes : Linux + Samba, Samba AD DC (`samba-tool`), annuaire distant (`ldapsearch`, `net ads join`) |
@@ -60,6 +61,14 @@ Le module *Conteneurs* sert de socle à cinq applications : **GLPI**, **OCS Inve
 - conteneurs liés à `127.0.0.1` seulement, **publiés par Apache** en HTTPS sous leur propre nom, avec le même contrôle d'accès par zone que le reste du portail ;
 - choix possible **pendant l'installation de l'ISO** (question à cases à cocher, `APPLIS=` dans `reponses.cfg`, `mcie_applis=` au démarrage) ou plus tard (profil *Applications de gestion*, Centre logiciel) ; les modules requis (*Serveur web*, *Conteneurs*) sont ajoutés d'office.
 
+## 3 ter. Version 2.0 : applications MCIE et serveurs web
+
+- **Applications MCIE** (ITSM, Supervision, Kanban, Visio, Cloud) : copiées avec MCIE Server dans `/usr/share/mcie-server/applis-mcie`, installées par leur propre `install.sh` (Python 3 et SQLite, service systemd, HTTPS sur leur port : 10980, 10970, 10960, 10950, 10940). MCIE Server crée le mot de passe initial, ouvre les ports, affiche les identifiants, met à jour les applications installées quand il est lui-même mis à jour et les inclut dans la sauvegarde. MCIE Scolarité est un projet à part, non incluse.
+- **PHP multi-versions** : un PHP-FPM par version (`/run/php/phpX.Y-fpm.sock`), version choisie par site Apache ou Nginx. 8.4 vient de Debian ; 7.4, 8.0 à 8.3 et 8.5 du dépôt d'Ondřej Surý, ajouté seulement à la demande, avec des priorités qui gardent PHP 8.4 et les paquets génériques de Debian.
+- **Nginx** et **Tomcat** : paquets Debian 13 ; Nginx cohabite avec Apache sur d'autres ports, Tomcat écoute sur 127.0.0.1 et Apache le publie en HTTPS.
+- **MariaDB 10.11** : Debian 13 n'ayant que la 11.8, la 10.11 LTS tourne dans le conteneur officiel MariaDB (Podman Quadlet), port 3307, exportée chaque nuit avec les autres bases.
+- **phpMyAdmin** : paquet Debian sans base de configuration, configuré par MCIE Server pour proposer les deux MariaDB.
+
 ## 4. Fichiers modifiés sur le système
 
 | Domaine | Fichiers |
@@ -74,6 +83,12 @@ Le module *Conteneurs* sert de socle à cinq applications : **GLPI**, **OCS Inve
 | Bases | `/etc/mysql/mariadb.conf.d/60-mcie.cnf`, `conf.d/60-mcie.conf` et bloc MCIE de `pg_hba.conf` |
 | Proxy, IPS | `/etc/squid/squid.conf` + listes, surcharge systemd de `suricata.service` |
 | fail2ban | `/etc/fail2ban/jail.d/mcie.local`, `filter.d/mcie-admin.conf` |
+| PHP | `/etc/php/X.Y/{fpm,cli}/conf.d/90-mcie.ini`, `/etc/apt/sources.list.d/mcie-sury-php.sources` et `/etc/apt/preferences.d/mcie-sury-php` (si une version hors Debian est cochée) |
+| Nginx | `/etc/nginx/conf.d/mcie.conf` (le site Debian par défaut est retiré) |
+| Tomcat | `/etc/tomcatN/server.xml`, `tomcat-users.xml`, `/etc/systemd/system/tomcatN.service.d/mcie.conf`, `/etc/apache2/sites-available/mcie-tomcat.conf` |
+| MariaDB 10.11 | `/etc/containers/systemd/mcie-mariadb10-db.container`, `/etc/mcie-server/apps/mariadb10.env` et `.sql`, `/usr/local/sbin/mcie-mariadb10`, données dans `/var/lib/mcie-server/mariadb10` |
+| phpMyAdmin | `/etc/phpmyadmin/conf.d/mcie.php`, `/etc/apache2/conf-available/mcie-phpmyadmin.conf` |
+| Applications MCIE | `/usr/share/mcie-server/applis-mcie/`, `/etc/mcie-server/apps/mcie-*.env` ; chaque application gère `/etc/mcie-…`, `/opt/mcie-…`, `/var/lib/mcie-…` |
 | Applications | `/etc/containers/systemd/mcie-*.pod` et `.container`, `/etc/mcie-server/apps/*.env` (secrets, root seul), `/etc/apache2/sites-available/mcie-applis.conf`, `/etc/zabbix/zabbix_agentd.conf.d/mcie.conf`, données dans `/var/lib/mcie-server/apps/` |
 | Sauvegarde, antivirus, bouclier | scripts `/usr/local/sbin/mcie-*` + services et minuteurs systemd `mcie-*` |
 | Autres | `/etc/chrony/{sources,conf}.d/mcie*`, `/etc/vsftpd.conf`, `/etc/pam.d/mcie-vsftpd`, `/etc/nut/*`, `/etc/snmp/snmpd.conf`, `/etc/prosody/conf.d/mcie.cfg.lua`, `/etc/apt/apt.conf.d/52mcie-unattended`, `/etc/smartd.conf` |

@@ -4,8 +4,10 @@
 # Projet MCIE Server pour Debian 13 — https://github.com/mcie-project/mcie-server
 #   sudo sh install.sh                      installe, ou met à jour la version déjà présente (toujours)
 #   sudo sh install.sh --minimal            portail seul, aucun module activé
-#   sudo sh install.sh --profil fichiers    installe aussi un profil (fichiers, passerelle, ad, web, complet, applis)
-#   sudo sh install.sh --applis glpi,ocs,zabbix,kanboard,nextcloud   ajoute des applications (dernières versions, en conteneurs)
+#   sudo sh install.sh --profil fichiers    installe aussi un profil (fichiers, passerelle, ad, web, webcomplet, complet, mcie, applis)
+#   sudo sh install.sh --applis mcie_itsm,mcie_cloud,nginx,tomcat     ajoute des applications ou des serveurs (voir le Centre logiciel)
+#        applications MCIE : mcie_itsm mcie_supervision mcie_kanban mcie_visio mcie_cloud (fournies avec MCIE Server)
+#        serveurs : php nginx tomcat mariadb10 phpmyadmin ; autres éditeurs (conteneurs) : glpi ocs zabbix kanboard nextcloud
 #   sudo sh install.sh --hostname serveur.inframcie.fr --domaine inframcie.fr
 # Variable facultative : MCIESERVER_ADMIN_PASSWORD (mot de passe de « admin » à la première installation).
 # Sans elle : identifiant « admin », mot de passe initial « admin », à changer obligatoirement à la première connexion.
@@ -105,6 +107,20 @@ chmod 755 /etc/update-motd.d/60-mcie-server
 if [ -d "$SRC/guides" ]; then
 	mkdir -p /usr/share/doc/mcie-server
 	cp -r "$SRC/guides/." /usr/share/doc/mcie-server/
+fi
+# Applications MCIE fournies avec MCIE Server (installées depuis le Centre logiciel) ; celles déjà installées sont mises à jour
+if [ -d "$SRC/applis-mcie" ]; then
+	rm -rf /usr/share/mcie-server/applis-mcie.new
+	mkdir -p /usr/share/mcie-server
+	cp -r "$SRC/applis-mcie" /usr/share/mcie-server/applis-mcie.new
+	rm -rf /usr/share/mcie-server/applis-mcie
+	mv /usr/share/mcie-server/applis-mcie.new /usr/share/mcie-server/applis-mcie
+	for a in /usr/share/mcie-server/applis-mcie/*/; do
+		n=$(basename "$a")
+		[ -f "/etc/$n/app.json" ] || continue
+		echo "== mise à jour de $n"
+		bash "$a/install.sh" -y >/var/log/mcie-server-maj-$n.log 2>&1 || echo "ATTENTION : mise à jour de $n en échec (/var/log/mcie-server-maj-$n.log)."
+	done
 fi
 # Bureau graphique : menu Applications › MCIE Server, icônes, fond d'écran (« sudo mcie-bureau »)
 if [ -f "$SRC/bureau/mcie-bureau.sh" ]; then

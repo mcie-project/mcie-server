@@ -1,4 +1,4 @@
-> **MCIE Server 1.0.0** · Guide 1 · 18 décembre 2026 · [PDF](pdf/mcie-server-01-installation.pdf) · [HTML](html/mcie-server-01-installation.html)
+> **MCIE Server 2.0.0** · Guide 1 · 23 décembre 2026 · [PDF](pdf/mcie-server-01-installation.pdf) · [HTML](html/mcie-server-01-installation.html)
 
 # Installation
 
@@ -17,8 +17,8 @@ Machine physique, mini-PC, portable (le capot fermé ne l'endort pas : `mcie-ene
 
 ### 2.1 Préparer la clé USB
 
-1. Téléchargez `mcie-server-1.0.0-debian-13-amd64-netinst.iso` (Releases du dépôt GitHub) ou fabriquez-la (guide 9).
-2. Vérifiez-la : `sha256sum -c mcie-server-1.0.0-debian-13-amd64-netinst.iso.sha256`.
+1. Téléchargez `mcie-server-2.0.0-debian-13-amd64-netinst.iso` (Releases du dépôt GitHub) ou fabriquez-la (guide 9).
+2. Vérifiez-la : `sha256sum -c mcie-server-2.0.0-debian-13-amd64-netinst.iso.sha256`.
 3. Copiez-la sur une clé : **Rufus** (mode « DD »), **balenaEtcher**, **Ventoy**, ou `sudo dd if=mcie-server-….iso of=/dev/sdX bs=4M status=progress`.
 
 ### 2.2 Le menu de démarrage
@@ -51,7 +51,7 @@ Juste avant le partitionnement viennent les **questions MCIE Server** :
 |---|---|---|
 | Type d'installation | serveur | sautée si choisie dans le menu |
 | Profil | Serveur de fichiers | modifiable ensuite (Centre logiciel) |
-| Applications à installer | GLPI, Nextcloud | cases à cocher (barre d'espace) : GLPI, OCS Inventory, Zabbix, Kanboard, Nextcloud ; dernières versions, guide 11 |
+| Applications et serveurs à installer | MCIE ITSM, Nginx | cases à cocher (barre d'espace) : applications MCIE (guide 13), Nginx, Tomcat, MariaDB 10.11, phpMyAdmin (guide 12), GLPI, OCS Inventory, Zabbix, Kanboard, Nextcloud (guide 11) |
 | Domaine de l'organisation | `inframcie.fr` | vide = plus tard |
 | Nom complet du serveur | `serveur.inframcie.fr` | proposé à partir du nom de la machine |
 | E-mail Let's Encrypt | `vous@gmail.com` | facultatif |
@@ -71,8 +71,8 @@ En cas d'échec (réseau absent…), un nouvel essai a lieu au démarrage suivan
 
 ```bash
 sudo apt-get install -y unzip
-unzip mcie-server-1.0.0-debian13.zip
-cd mcie-server-1.0.0
+unzip mcie-server-2.0.0-debian13.zip
+cd mcie-server-2.0.0
 sudo sh install.sh                                           # portail + socle
 sudo sh install.sh --profil fichiers                         # … et un profil
 sudo sh install.sh --hostname serveur.inframcie.fr --domaine inframcie.fr --profil complet

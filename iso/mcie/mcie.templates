@@ -13,8 +13,8 @@ Description: Type d'installation de Debian 13 :
 
 Template: mcie/profil
 Type: select
-Choices-C: fichiers, passerelle, ad, web, complet, applis, aucun
-Choices: Serveur de fichiers (partages Samba + comptes + sauvegarde), Passerelle et pare-feu (NAT + DHCP/DNS + VPN + proxy + bouclier), Contrôleur de domaine Active Directory (Samba AD + partages), Serveur web (Apache + MariaDB + FTP), Tout-en-un PME / école (fichiers + passerelle + VPN + web + sauvegarde), Applications de gestion (GLPI + OCS Inventory + Zabbix + Kanboard + Nextcloud), Aucun module (choix plus tard dans le Centre logiciel)
+Choices-C: fichiers, passerelle, ad, web, webcomplet, complet, mcie, applis, aucun
+Choices: Serveur de fichiers (partages Samba + comptes + sauvegarde), Passerelle et pare-feu (NAT + DHCP/DNS + VPN + proxy + bouclier), Contrôleur de domaine Active Directory (Samba AD + partages), Serveur web (Apache + PHP + MariaDB + FTP), Serveurs web complets (Apache + Nginx + Tomcat + PHP 8.4 + MariaDB 11.8 et 10.11 + phpMyAdmin), Tout-en-un PME / école (fichiers + passerelle + VPN + web + sauvegarde), Applications MCIE (MCIE ITSM + Supervision + Kanban + Visio + Cloud), Applications de gestion d'autres éditeurs (GLPI + OCS Inventory + Zabbix + Kanboard + Nextcloud), Aucun module (choix plus tard dans le Centre logiciel)
 Default: fichiers
 Description: Profil MCIE Server :
  Les modules du profil sont installés et configurés au premier démarrage. Vous pourrez en ajouter
@@ -25,14 +25,15 @@ Description: Profil MCIE Server :
 
 Template: mcie/applis
 Type: multiselect
-Choices-C: glpi, ocs, zabbix, kanboard, nextcloud
-Choices: GLPI - parc informatique et assistance (tickets), OCS Inventory - inventaire automatique des postes, Zabbix 8.0 LTS - supervision du réseau et des serveurs, Kanboard - gestion de projets en tableaux Kanban, Nextcloud Hub renforcé - fichiers / agendas / contacts / Office en ligne
+Choices-C: mcie_itsm, mcie_supervision, mcie_kanban, mcie_visio, mcie_cloud, nginx, tomcat, mariadb10, phpmyadmin, glpi, ocs, zabbix, kanboard, nextcloud
+Choices: MCIE ITSM - assistance (tickets) et parc informatique (port 10980), MCIE Supervision - serveurs / réseau / sites (port 10970), MCIE Kanban - projets en tableaux Kanban (port 10960), MCIE Visio - visioconférence (port 10950), MCIE Cloud - fichiers / partages / agendas / contacts (port 10940), Nginx - second serveur web (ports 8081 et 8444), Tomcat - applications Java, MariaDB 10.11 LTS - pour les anciennes applications (port 3307), phpMyAdmin - gestion de MariaDB dans le navigateur, GLPI - parc informatique et assistance (tickets), OCS Inventory - inventaire automatique des postes, Zabbix 8.0 LTS - supervision du réseau et des serveurs, Kanboard - gestion de projets en tableaux Kanban, Nextcloud Hub renforcé - fichiers / agendas / contacts / Office en ligne
 Default:
-Description: Applications à installer (dernières versions) :
- Cochez avec la barre d'espace. Elles sont téléchargées et installées au premier démarrage, dans leur
- dernière version publiée, en conteneurs officiels (Podman), chacune avec sa propre base de données,
- publiée en HTTPS (glpi.DOMAINE, ocs.DOMAINE, zabbix.DOMAINE, kanboard.DOMAINE, cloud.DOMAINE)
- et mise à jour automatiquement chaque nuit.
+Description: Applications et serveurs à installer :
+ Cochez avec la barre d'espace. Les applications MCIE sont fournies avec MCIE Server (rien à
+ télécharger sur GitHub) et ont chacune leur portail HTTPS sur leur port. GLPI, OCS, Zabbix, Kanboard
+ et Nextcloud sont téléchargés au premier démarrage dans leur dernière version, en conteneurs
+ officiels (Podman), publiés en HTTPS (glpi.DOMAINE, cloud.DOMAINE…) et mis à jour chaque nuit.
+ Les autres versions de PHP (7.4 à 8.3, 8.5) se choisissent ensuite dans le portail (module PHP).
  .
  Comptez 2 Go de mémoire vive de plus pour Nextcloud avec Office, 1 Go pour Zabbix. Rien de coché :
  vous pourrez les ajouter plus tard dans le portail (profil « Applications » ou Centre logiciel).

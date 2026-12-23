@@ -747,15 +747,16 @@ def gen_web(cfg):
     r = R(cfg, 'web')
     b = lot(services=['apache2'])
     o = [entete(cfg).rstrip(), '# Sites et proxy inverse gérés par MCIE Server', '']
-    sock = php_socket()
+    from . import serveurs
     for s in L(cfg, 'web', 'sites'):
+        sock = serveurs.socket_php(cfg, s.get('php'))
         d = s.get('dossier') or '/var/www/vhosts/%s' % s['nom']
         crt, key, le = certificat_pour(s['nom'])
         corps = ['\tServerName %s' % s['nom']] + (['\tServerAlias %s' % ' '.join(separer(s.get('alias')))] if s.get('alias') else []) + [
             '\tDocumentRoot %s' % d, '\t<Directory %s>' % d, '\t\tOptions -Indexes +FollowSymLinks', '\t\tAllowOverride All',
             '\t\t%s' % require(cfg, s.get('acces', 'tous')), '\t</Directory>']
-        if s.get('php'):
-            corps += ['\t<FilesMatch "\\.php$">', '\t\tSetHandler "proxy:unix:%s|fcgi://localhost"' % sock, '\t</FilesMatch>',
+        if sock:
+            corps += ['\t# PHP %s' % sock.split('php')[-1].split('-')[0], '\t<FilesMatch "\\.php$">', '\t\tSetHandler "proxy:unix:%s|fcgi://localhost"' % sock, '\t</FilesMatch>',
                       '\tDirectoryIndex index.php index.html']
         corps += ['\tErrorLog ${APACHE_LOG_DIR}/mcie-%s-erreurs.log' % s['nom'], '\tCustomLog ${APACHE_LOG_DIR}/mcie-%s-acces.log combined' % s['nom']]
         redir = s.get('https') and r.get('rediriger_https')
@@ -1053,19 +1054,30 @@ if [ "$BDD" = 1 ]; then
 		runuser -u postgres -- pg_dumpall > /var/backups/mcie-bdd/postgresql.sql || echo "export PostgreSQL en échec"
 	fi
 	[ -x /usr/local/sbin/mcie-applis ] && /usr/local/sbin/mcie-applis sauver-bases
+elif [ -f /etc/mcie-server/apps/mariadb10.env ] && [ -x /usr/local/sbin/mcie-applis ]; then
+	/usr/local/sbin/mcie-applis sauver-bases
 fi
 LISTE=$(mktemp)
 while read -r d; do [ -n "$d" ] && [ -e "$d" ] && echo "$d"; done < /etc/mcie-server/restic.dossiers > "$LISTE"
-[ "$BDD" = 1 ] && echo /var/backups/mcie-bdd >> "$LISTE"
+{ [ "$BDD" = 1 ] || [ -f /etc/mcie-server/apps/mariadb10.env ]; } && [ -d /var/backups/mcie-bdd ] && echo /var/backups/mcie-bdd >> "$LISTE"
 # applications en conteneurs : fichiers (Nextcloud, GLPI, OCS, Kanboard) et secrets ; les bases sont exportées ci-dessus
 [ -d /var/lib/mcie-server/apps ] && echo /var/lib/mcie-server/apps >> "$LISTE" && printf '%s\n' '/var/lib/mcie-server/apps/*/db' > /etc/mcie-server/restic.exclusions.applis
 [ -d /etc/mcie-server/apps ] && echo /etc/mcie-server/apps >> "$LISTE"
+[ -d /var/lib/mcie-server/mariadb10 ] && printf '%s\n' /var/lib/mcie-server/mariadb10 >> "$LISTE.excl"   # exportée ci-dessus (mcie-bdd)
+# applications MCIE (ITSM, Supervision, Kanban, Visio, Cloud) : sauvegarde cohérente par l'application, puis configuration et données
+for a in /etc/mcie-itsm /etc/mcie-supervision /etc/mcie-kanban /etc/mcie-visio /etc/mcie-cloud; do
+	[ -f "$a/app.json" ] || continue
+	n=$(basename "$a")
+	[ -x "/usr/local/sbin/$n-sauvegarde" ] && { "/usr/local/sbin/$n-sauvegarde" || echo "sauvegarde de $n en échec"; }
+	echo "$a" >> "$LISTE"; [ -d "/var/lib/$n" ] && echo "/var/lib/$n" >> "$LISTE"
+done
 EXCL_APPLIS=""
 [ -f /etc/mcie-server/restic.exclusions.applis ] && EXCL_APPLIS="--exclude-file=/etc/mcie-server/restic.exclusions.applis"
+[ -s "$LISTE.excl" ] && EXCL_APPLIS="$EXCL_APPLIS --exclude-file=$LISTE.excl"
 # shellcheck disable=SC2086
 restic backup --tag mcie --one-file-system --exclude-caches --exclude-file=/etc/mcie-server/restic.exclusions $EXCL_APPLIS --files-from="$LISTE"
 RC=$?
-rm -f "$LISTE"
+rm -f "$LISTE" "$LISTE.excl"
 restic forget --tag mcie --keep-daily "$JOURS" --keep-weekly "$SEMAINES" --keep-monthly "$MOIS" --prune || RC=$?
 if [ "$VERIFIER" = 1 ] && [ "$(date +%u)" = 7 ]; then restic check || RC=$?; fi
 if [ "$RC" = 0 ]; then echo "$(date '+%F %T') OK" > "$ETAT"; else echo "$(date '+%F %T') ECHEC code $RC" > "$ETAT"; fi
@@ -1254,15 +1266,33 @@ def gen_applis(cfg):
     return applis.lot_applis(cfg, actif, lot, entete, vhost_appli)
 
 
+def _serveur(nom):
+    def gen(cfg):
+        import sys
+        from . import serveurs
+        return getattr(serveurs, 'gen_' + nom)(cfg, sys.modules[__name__])
+    return gen
+
+
+def gen_php(cfg):
+    from . import serveurs
+    return serveurs.gen_php(cfg)
+
+
 GENERATEURS = {'systeme': gen_systeme, 'reseau': gen_reseau, 'parefeu': gen_parefeu, 'annuaire': gen_annuaire, 'partages': gen_partages,
                'dhcpdns': gen_dhcpdns, 'vpn': gen_vpn, 'web': gen_web, 'bdd': gen_bdd, 'proxy': gen_proxy, 'ips': gen_ips,
                'bouclier': gen_bouclier, 'fail2ban': gen_fail2ban, 'sauvegarde': gen_sauvegarde, 'antivirus': gen_antivirus,
                'ntp': gen_ntp, 'ftp': gen_ftp, 'onduleur': gen_onduleur, 'snmp': gen_snmp, 'impression': gen_impression,
                'chat': gen_chat, 'supervision': gen_supervision, 'majauto': gen_majauto, 'messagerie': gen_messagerie,
-               'conteneurs': gen_conteneurs, 'applis': gen_applis}
+               'conteneurs': gen_conteneurs, 'applis': gen_applis,
+               'php': gen_php, 'nginx': _serveur('nginx'), 'tomcat': _serveur('tomcat'), 'mariadb10': _serveur('mariadb10'),
+               'phpmyadmin': _serveur('phpmyadmin')}
+for _c in M.MCIE_PAR_CLE:
+    from . import serveurs as _sv
+    GENERATEURS[_c] = (lambda f: (lambda cfg: f(cfg, None)))(_sv.gen_mcie(_c))
 APPLIS_CLES = ['glpi', 'ocs', 'zabbix', 'kanboard', 'nextcloud']
 
 # Ordre d'application : système, réseau, puis les services, le pare-feu en dernier (il dépend des ports de tous les modules)
-ORDRE = ['systeme', 'reseau', 'ntp', 'annuaire', 'partages', 'dhcpdns', 'vpn', 'web', 'bdd', 'proxy', 'ftp', 'impression', 'chat',
+ORDRE = ['systeme', 'reseau', 'ntp', 'annuaire', 'partages', 'dhcpdns', 'vpn', 'php', 'web', 'nginx', 'tomcat', 'bdd', 'phpmyadmin', 'proxy', 'ftp', 'impression', 'chat',
          'onduleur', 'snmp', 'supervision', 'majauto', 'sauvegarde', 'antivirus', 'fail2ban', 'bouclier', 'ips', 'parefeu',
-         'messagerie', 'conteneurs', 'applis']
+         'messagerie', 'conteneurs', 'mariadb10', 'applis'] + list(M.MCIE_PAR_CLE)

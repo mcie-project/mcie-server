@@ -150,7 +150,7 @@ class Handler(BaseHTTPRequestHandler):
             with open(f, 'rb') as fh:
                 return self.envoyer(200, fh.read(), 'application/pdf' if m.group(2) == 'pdf' else 'text/html; charset=utf-8')
         fn = pages.PAGES.get(u.path)
-        if not fn and re.match(r'^/m/[a-z0-9]+$', u.path):
+        if not fn and re.match(r'^/m/[a-z0-9_]+$', u.path):
             fn = lambda q: pages.p_module(q, u.path[3:])  # noqa
         corps = None
         try:
@@ -218,7 +218,7 @@ class Handler(BaseHTTPRequestHandler):
         q = Req()
         q.cfg, q.sess, q.user, q.ip, q.chemin, q.f, q.files, q.query = cfg, s, s['user'], ip, u.path, form, fichiers, {}
         fn = pages.ACTIONS.get(u.path)
-        if not fn and re.match(r'^/m/[a-z0-9]+$', u.path):
+        if not fn and re.match(r'^/m/[a-z0-9_]+$', u.path):
             fn = lambda q: pages.a_module(q, u.path[3:])  # noqa
         if not fn:
             return self.envoyer(404, 'Action introuvable')

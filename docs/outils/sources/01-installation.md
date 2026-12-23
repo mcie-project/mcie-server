@@ -55,7 +55,7 @@ Juste avant le partitionnement viennent les **questions MCIE Server** :
 |---|---|---|
 | Type d'installation | serveur | sautée si choisie dans le menu |
 | Profil | Serveur de fichiers | modifiable ensuite (Centre logiciel) |
-| Applications à installer | GLPI, Nextcloud | cases à cocher (barre d'espace) : GLPI, OCS Inventory, Zabbix, Kanboard, Nextcloud ; dernières versions, guide 11 |
+| Applications et serveurs à installer | MCIE ITSM, Nginx | cases à cocher (barre d'espace) : applications MCIE (guide 13), Nginx, Tomcat, MariaDB 10.11, phpMyAdmin (guide 12), GLPI, OCS Inventory, Zabbix, Kanboard, Nextcloud (guide 11) |
 | Domaine de l'organisation | `inframcie.fr` | vide = plus tard |
 | Nom complet du serveur | `serveur.inframcie.fr` | proposé à partir du nom de la machine |
 | E-mail Let's Encrypt | `vous@gmail.com` | facultatif |

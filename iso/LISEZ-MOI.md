@@ -1,4 +1,4 @@
-# Kit ISO MCIE Server 1.0.0
+# Kit ISO MCIE Server 2.0.0
 
 Fabrique l'ISO **MCIE Server** (Debian 13 net install + MCIE Server) à partir de l'ISO officielle Debian.
 

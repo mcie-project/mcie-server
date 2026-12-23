@@ -1,4 +1,4 @@
-> **MCIE Server 1.0.0** · Guide 2 · 18 décembre 2026 · [PDF](pdf/mcie-server-02-premiers-pas.pdf) · [HTML](html/mcie-server-02-premiers-pas.html)
+> **MCIE Server 2.0.0** · Guide 2 · 23 décembre 2026 · [PDF](pdf/mcie-server-02-premiers-pas.pdf) · [HTML](html/mcie-server-02-premiers-pas.html)
 
 # Premiers pas dans le portail
 

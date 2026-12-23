@@ -1,4 +1,5 @@
-8e57dae535e0df4c7226478388f7555c460037e989640dd5e78ac1e75a1175f1  fabriquer-iso-mcie-server.sh
-90ad1199001c0ce8d3429ab29b2e743201846f4345b9f3a23f953a64ea0c8784  mcie-server-1.0.0-debian13.zip
-77b917f9a4a9d0cfb49e4b4925ba48d59157a5786794fb564f2c29431f91ca58  mcie-server-1.0.0-documentation-pdf-html.zip
-730db0eb113d599ca43c8f5cc191b1f5cc473255d778857590e92c82ed897afd  mcie-server-iso-kit-1.0.0-debian13.zip
+c5160ed72b51728de13e340e807987a6b85763018b1eb40a761a2eea9a9dcc8d  fabriquer-iso-mcie-server.sh
+faa2fd35b451ebd2a03c4e753e11643b08c6ee6dea495592bc668a2a83af7d76  mcie-server-2.0.0-debian13-guide-installation-mise-a-jour.zip
+d7a11dc2660f4d88d190cf7e4c2725b15cc6b4442b3ce65d6cf1bd01ba2e5c65  mcie-server-2.0.0-debian13.zip
+6ff23030798a57ddbfcad1efb816222ac2bfd3b335afa0de7aec94d0cdf0d91f  mcie-server-2.0.0-documentation-pdf-html.zip
+9e5dc6eb9b49dfe4d14bf5f3083e419e0040d11f5922875e2a0c1f6fe1d2fa83  mcie-server-iso-kit-2.0.0-debian13.zip

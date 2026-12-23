@@ -1,4 +1,4 @@
-> **MCIE Server 1.0.0** · Guide 4 · 18 décembre 2026 · [PDF](pdf/mcie-server-04-annuaire-partages.pdf) · [HTML](html/mcie-server-04-annuaire-partages.html)
+> **MCIE Server 2.0.0** · Guide 4 · 23 décembre 2026 · [PDF](pdf/mcie-server-04-annuaire-partages.pdf) · [HTML](html/mcie-server-04-annuaire-partages.html)
 
 # Annuaire et dossiers partagés
 

@@ -1,0 +1,270 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Guide d&#x27;installation et de mise à jour — MCIE Server 2.0.0</title><style>/* Guides MCIE Server — écran (HTML) et impression (PDF, WeasyPrint) */
+:root { --navy:#1F3A5F; --bleu:#2F6FB0; --teal:#0E7C86; --orange:#D9731A; --gris:#5F6B7A; --fond:#F4F6F9; --ligne:#D5DCE5; --texte:#1D2430; }
+* { box-sizing: border-box; }
+html { font-family: Inter, "DejaVu Sans", "Segoe UI", Arial, sans-serif; color: var(--texte); font-size: 15px; line-height: 1.55; }
+body { margin: 0; background: #fff; }
+a { color: var(--bleu); text-decoration: none; }
+a:hover { text-decoration: underline; }
+h1, h2, h3, h4 { color: var(--navy); line-height: 1.25; font-weight: 700; }
+h1 { font-size: 1.9rem; border-bottom: 4px solid var(--orange); padding-bottom: .3em; margin-top: 1.2em; }
+h2 { font-size: 1.4rem; margin-top: 1.8em; padding-bottom: .2em; border-bottom: 1.5px solid var(--ligne); }
+h3 { font-size: 1.12rem; margin-top: 1.4em; color: var(--teal); }
+p, li { margin: .45em 0; }
+code { font-family: "DejaVu Sans Mono", Consolas, monospace; font-size: .86em; background: #EEF2F7; padding: .08em .35em; border-radius: 4px; color: #23395B; overflow-wrap: anywhere; }
+pre { background: #1E2633; color: #E8EDF4; padding: 14px 16px; border-radius: 8px; overflow-x: auto; font-size: .82rem; line-height: 1.45; }
+pre code { background: none; color: inherit; padding: 0; font-size: 1em; overflow-wrap: normal; }
+.tw { overflow-x: auto; margin: 1em 0; }
+table { border-collapse: collapse; width: 100%; font-size: .87rem; }
+th { background: var(--navy); color: #fff; text-align: left; padding: 7px 9px; font-weight: 700; }
+td { border-bottom: 1px solid var(--ligne); padding: 6px 9px; vertical-align: top; }
+tr:nth-child(even) td { background: var(--fond); }
+figure { margin: 1.4em 0; text-align: center; }
+figure img { width: 100%; max-width: 960px; height: auto; border: 1px solid var(--ligne); border-radius: 10px; }
+figcaption { font-size: .82rem; color: var(--gris); margin-top: .4em; font-style: italic; }
+.encadre { border-left: 5px solid var(--orange); background: #FCEEDF; padding: 8px 16px; border-radius: 0 8px 8px 0; margin: 1.1em 0; }
+.encadre p { margin: .35em 0; }
+
+/* ---- couverture */
+.couverture { position: relative; background: linear-gradient(160deg, #1F3A5F 0%, #234B73 55%, #0E7C86 100%); color: #fff; padding: 60px 56px; border-radius: 14px; margin: 24px 0 30px; overflow: hidden; }
+.couverture .bandeau { position: absolute; top: 0; left: 0; right: 0; height: 10px; background: var(--orange); }
+.couverture .marque { font-size: 1rem; letter-spacing: .12em; text-transform: uppercase; opacity: .85; font-weight: 700; }
+.couverture .num { margin-top: 26px; display: inline-block; background: var(--orange); padding: 4px 14px; border-radius: 20px; font-weight: 700; font-size: .95rem; }
+.couverture h1.titre { color: #fff; border: 0; font-size: 2.6rem; margin: .35em 0 .2em; padding: 0; }
+.couverture .sous { font-size: 1.15rem; opacity: .92; max-width: 760px; }
+.couverture .couv-img { width: 100%; margin: 26px 0 18px; border-radius: 10px; background: #fff; border: 0; }
+.couverture .pied { font-size: .92rem; opacity: .9; border-top: 1px solid rgba(255,255,255,.35); padding-top: 14px; }
+
+/* ---- sommaire */
+.sommaire { list-style: none; padding: 0; margin: 0; }
+.sommaire li { margin: 0; }
+.sommaire li.n1 { font-weight: 700; margin-top: .7em; color: var(--navy); font-size: 1.02em; }
+.sommaire li.n2 { font-weight: 600; margin-top: .35em; }
+.sommaire li.n3 { padding-left: 1.4em; font-size: .93em; }
+.som-page h2.nonum { border: 0; }
+.partie > h1 { page-break-before: always; }
+
+/* ---- écran : navigation latérale */
+@media screen {
+  nav.cote { position: fixed; top: 0; left: 0; bottom: 0; width: 300px; overflow-y: auto; background: var(--fond); border-right: 1px solid var(--ligne); padding: 18px 16px 40px; font-size: .86rem; }
+  .cote-titre { font-weight: 800; color: var(--navy); font-size: 1rem; margin-bottom: 10px; }
+  nav .guides { list-style: none; padding: 0; margin: 0 0 14px; border-bottom: 1px solid var(--ligne); padding-bottom: 10px; }
+  nav .guides li { margin: 3px 0; }
+  nav .guides a { font-weight: 600; }
+  main { margin-left: 300px; padding: 10px 48px 80px; max-width: 1180px; }
+  .som-page { display: none; }
+  @media (max-width: 900px) { nav.cote { position: static; width: auto; max-height: 45vh; border-right: 0; border-bottom: 1px solid var(--ligne); } main { margin-left: 0; padding: 8px 16px 60px; } .couverture { padding: 34px 22px; } }
+  body.index main { margin-left: 300px; max-width: 900px; }
+  .carte { border: 1px solid var(--ligne); border-left: 6px solid var(--teal); border-radius: 10px; padding: 6px 20px; margin: 16px 0; }
+  .carte h2 { border: 0; }
+}
+
+/* ---- impression / PDF */
+@media print {
+  nav.cote { display: none; }
+  html { font-size: 10pt; line-height: 1.45; }
+  @page { size: A4; margin: 20mm 16mm 18mm 16mm;
+    @top-left { content: "MCIE Server"; font: 700 8pt Inter, "DejaVu Sans"; color: #1F3A5F; }
+    @top-right { content: string(titre); font: 8pt Inter, "DejaVu Sans"; color: #5F6B7A; }
+    @bottom-right { content: "Page " counter(page) " / " counter(pages); font: 8pt Inter, "DejaVu Sans"; color: #5F6B7A; }
+    @bottom-left { content: "inframcie.fr — Martins & Cie"; font: 8pt Inter, "DejaVu Sans"; color: #5F6B7A; }
+  }
+  @page couv { margin: 0; @top-left { content: none; } @top-right { content: none; } @bottom-right { content: none; } @bottom-left { content: none; } }
+  main { string-set: titre attr(data-titre); }
+  .couverture { page: couv; height: 297mm; margin: 0; border-radius: 0; padding: 26mm 20mm 18mm; page-break-after: always; }
+  .couverture h1.titre { font-size: 30pt; }
+  .couverture .sous { font-size: 13pt; }
+  .couverture .couv-img { margin: 14mm 0 10mm; }
+  .couverture .pied { position: absolute; bottom: 18mm; left: 20mm; right: 20mm; }
+  .som-page { page-break-after: always; }
+  .som-page .sommaire a::after { content: leader('.') target-counter(attr(href), page); color: #5F6B7A; }
+  .som-page .sommaire a { color: var(--texte); }
+  .som-page .sommaire li.n2 { margin-top: .5em; }
+  h1 { page-break-before: auto; font-size: 20pt; }
+  h2 { font-size: 14pt; page-break-after: avoid; }
+  h3 { font-size: 11.5pt; page-break-after: avoid; }
+  h2, h3 { break-after: avoid; }
+  figure { page-break-inside: avoid; margin: 10px 0 14px; }
+  figure img { max-width: 100%; border-radius: 6px; }
+  table { font-size: 8.2pt; }
+  th, td { padding: 4px 6px; }
+  tr { page-break-inside: avoid; }
+  pre { font-size: 7.6pt; white-space: pre-wrap; page-break-inside: avoid; }
+  code { font-size: 8pt; }
+  .encadre { page-break-inside: avoid; }
+  a { color: inherit; }
+}
+
+/* ---- menus (version 2) */
+.menu-haut { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 8px; }
+.menu-haut a { background: var(--navy); color: #fff; padding: 6px 11px; border-radius: 6px; font-size: .82rem; font-weight: 600; text-decoration: none; }
+.menu-haut a:hover, .menu-haut a.actif { background: var(--orange); }
+.menu-guide { border: 1px solid var(--ligne); border-top: 5px solid var(--orange); border-radius: 10px; padding: 6px 22px 16px; margin: 20px 0; }
+.menu-table td.mnum { font-size: 1.6em; font-weight: 800; color: var(--orange); text-align: center; width: 48px; vertical-align: middle; }
+.menu-table td span { color: var(--gris); font-size: .92em; }
+.haut { text-align: right; font-size: .85rem; }
+.couverture h1.titre { bookmark-level: none; }
+h2.nonum, h3.nonum { bookmark-level: none; }
+@media screen {
+  .menu-haut { position: sticky; top: 0; z-index: 5; background: #fff; padding: 8px 0; border-bottom: 1px solid var(--ligne); }
+}
+@media print {
+  .menu-haut, .haut { display: none; }
+  .menu-guide { page-break-after: always; border-radius: 0; }
+  .menu-guide h2 { bookmark-level: 1; bookmark-label: "Menu du guide"; }
+  .som-page h2 { bookmark-level: 1; bookmark-label: "Sommaire"; }
+}
+
+/* ---- menus intégrés (version 3) */
+.menu-integre { display: flex; gap: 22px; border: 1px solid var(--ligne); border-top: 5px solid var(--teal); border-radius: 10px; padding: 8px 20px 12px; margin: 18px 0 26px; background: #FBFCFD; }
+.menu-integre .mi-col { flex: 1; }
+.menu-integre h3 { margin: .5em 0 .4em; color: var(--teal); }
+.menu-integre ul { list-style: none; padding: 0; margin: 0; }
+.menu-integre li { margin: 3px 0; }
+.menu-integre ol { margin: 0; padding-left: 1.4em; }
+.menu-integre ol li { margin: 2px 0; }
+.menu-integre li.ici a { font-weight: 800; color: var(--orange); }
+.mnum2 { display: inline-block; min-width: 1.6em; text-align: center; background: var(--navy); color: #fff; border-radius: 4px; font-weight: 700; font-size: .85em; margin-right: 4px; }
+li.ici .mnum2 { background: var(--orange); }
+.menu-partie { border-left: 5px solid var(--teal); background: #F3F8F9; padding: 6px 16px 10px; border-radius: 0 8px 8px 0; margin: 10px 0 18px; }
+.menu-partie h3 { margin: .4em 0; color: var(--teal); }
+.menu-partie ol { margin: 0; padding-left: 1.4em; columns: 2; column-gap: 28px; }
+.mp-autres { font-size: .85em; color: var(--gris); margin-top: .6em; }
+.nav-bas { display: flex; justify-content: space-between; gap: 12px; margin: 34px 0 10px; padding-top: 12px; border-top: 2px solid var(--ligne); }
+.nav-bas a { background: var(--navy); color: #fff; padding: 8px 14px; border-radius: 6px; font-weight: 600; text-decoration: none; font-size: .9rem; }
+figure img[src^="data:image/jpeg"] { box-shadow: 0 2px 10px rgba(0,0,0,.12); }
+@media print {
+  .menu-integre { page-break-inside: avoid; background: #fff; }
+  .menu-integre h3 { bookmark-level: none; }
+  .menu-partie { page-break-inside: avoid; }
+  .menu-partie h3 { bookmark-level: none; }
+  .nav-bas { page-break-inside: avoid; }
+  .nav-bas a { color: #fff; }
+  .menu-integre, .menu-partie { font-size: 9pt; }
+}
+.menu-integre ol, .menu-partie ol { list-style: none; padding-left: 0; }
+figure img { width: auto; max-width: 100%; }
+@media print {
+  figure img { max-height: 180mm; width: auto; max-width: 100%; }
+  figure { page-break-inside: avoid; }
+}
+
+ul.guides li.sep{margin:10px 0 4px;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;opacity:.7;list-style:none}
+.carte.manuel{border-left:5px solid #0b6e8a}
+</style></head><body><nav class="cote"><div class="cote-titre">MCIE Server 2.0.0<br><small>pour Debian 13</small></div><ul class="guides"><li><a href="index.html"><b>Accueil de la documentation</b></a></li><li><a href="mcie-server-rapport-projet.html"><b>Rapport de projet</b></a></li><li><a href="mcie-server-guide-complet.html"><b>Guide complet</b></a></li><li class="sep">Les guides</li><li><a href="mcie-server-00-de-a-a-z.html"><span class="mnum2">0</span> MCIE Server de A à Z</a></li><li><a href="mcie-server-01-installation.html"><span class="mnum2">1</span> Installation</a></li><li><a href="mcie-server-02-premiers-pas.html"><span class="mnum2">2</span> Premiers pas dans le portail</a></li><li><a href="mcie-server-03-reseau-parefeu.html"><span class="mnum2">3</span> Réseau, pare-feu et passerelle</a></li><li><a href="mcie-server-04-annuaire-partages.html"><span class="mnum2">4</span> Annuaire et dossiers partagés</a></li><li><a href="mcie-server-05-services-reseau.html"><span class="mnum2">5</span> DNS, DHCP, heure, VPN et proxy</a></li><li><a href="mcie-server-06-web-bdd-services.html"><span class="mnum2">6</span> Web, bases de données et autres services</a></li><li><a href="mcie-server-07-securite.html"><span class="mnum2">7</span> Sécurité</a></li><li><a href="mcie-server-08-exploitation.html"><span class="mnum2">8</span> Exploitation au quotidien</a></li><li><a href="mcie-server-09-construction-iso.html"><span class="mnum2">9</span> Construction de l&#x27;ISO</a></li><li><a href="mcie-server-10-nethserver7.html"><span class="mnum2">10</span> NethServer 7 → MCIE Server</a></li><li><a href="mcie-server-11-applications.html"><span class="mnum2">11</span> Applications d&#x27;autres éditeurs</a></li><li><a href="mcie-server-12-serveurs-web-php-bdd.html"><span class="mnum2">12</span> Serveurs web, PHP et bases de données</a></li><li><a href="mcie-server-13-applications-mcie.html"><span class="mnum2">13</span> Applications MCIE</a></li><li class="sep">Annexes</li><li class="ici"><a href="mcie-server-annexe-installation-mise-a-jour.html">Guide d&#x27;installation et de mise à jour</a></li><li class="sep">Manuels</li><li><a href="mcie-server-manuel-1-installation-iso.html">Manuel 1 — Installer et configurer l&#x27;ISO</a></li><li><a href="mcie-server-manuel-2-mcie-server.html">Manuel 2 — MCIE Server</a></li><li><a href="mcie-server-manuel-3-applications.html">Manuel 3 — Les applications</a></li><li><a href="mcie-server-manuel-4-creation-iso.html">Manuel 4 — Créer l&#x27;ISO</a></li></ul><div class="cote-som"><ul class="sommaire"><li class="n2"><a href="#1-ce-qu-il-faut">1. Ce qu'il faut</a></li><li class="n2"><a href="#2-trois-facons-d-installer">2. Trois façons d'installer</a></li><li class="n2"><a href="#3-methode-a-iso">3. Méthode A — ISO</a></li><li class="n2"><a href="#4-methode-b-zip-sur-une-debian-13-existante">4. Méthode B — zip sur une Debian 13 existante</a></li><li class="n2"><a href="#5-methode-c-sans-questions">5. Méthode C — sans questions</a></li><li class="n2"><a href="#6-apres-l-installation">6. Après l'installation</a></li><li class="n2"><a href="#7-mettre-a-jour">7. Mettre à jour</a></li><li class="n2"><a href="#8-revenir-en-arriere">8. Revenir en arrière</a></li></ul></div></nav><main data-titre="Guide d&#x27;installation et de mise à jour"><section class="couverture"><div class="bandeau"></div><div class="marque">MCIE Server pour Debian 13</div><div class="num">Annexe</div><h1 class="titre">Guide d&#x27;installation et de mise à jour</h1><p class="sous">ISO, zip sur une Debian 13 existante, machine physique ou VMware, mise à jour depuis GitHub, retour arrière</p><img class="couv-img" alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAwIDI5MCIgd2lkdGg9IjEwMDAiIGhlaWdodD0iMjkwIiBmb250LWZhbWlseT0iSW50ZXIsIERlamFWdSBTYW5zLCBBcmlhbCwgc2Fucy1zZXJpZiIgeG1sbnM6YzJwYT0iaHR0cDovL2MycGEub3JnL21hbmlmZXN0Ij48dGl0bGU+Q29udGVudSBkZSBsJiN4Mjc7SVNPIE1DSUUgU2VydmVyPC90aXRsZT48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZmZmZmZmIi8+PGRlZnM+PG1hcmtlciBpZD0iZiIgdmlld0JveD0iMCAwIDEwIDEwIiByZWZYPSI5IiByZWZZPSI1IiBtYXJrZXJXaWR0aD0iNyIgbWFya2VySGVpZ2h0PSI3IiBvcmllbnQ9ImF1dG8tc3RhcnQtcmV2ZXJzZSI+PHBhdGggZD0iTTAgMEwxMCA1TDAgMTB6IiBmaWxsPSIjNUY2QjdBIi8+PC9tYXJrZXI+PC9kZWZzPjxyZWN0IHg9IjIwIiB5PSIzMCIgd2lkdGg9IjI0MCIgaGVpZ2h0PSIxMTAiIHJ4PSIxMCIgZmlsbD0iI0Y0RjZGOSIgc3Ryb2tlPSIjNUY2QjdBIiBzdHJva2Utd2lkdGg9IjIiLz48cmVjdCB4PSIyMCIgeT0iMzAiIHdpZHRoPSIyNDAiIGhlaWdodD0iMzAiIHJ4PSIxMCIgZmlsbD0iIzVGNkI3QSIvPjxyZWN0IHg9IjIwIiB5PSI0OCIgd2lkdGg9IjI0MCIgaGVpZ2h0PSIxMiIgZmlsbD0iIzVGNkI3QSIvPjx0ZXh0IHg9IjE0MCIgeT0iNTEiIGZpbGw9IiNmZmYiIGZvbnQtc2l6ZT0iMTUiIGZvbnQtd2VpZ2h0PSI3MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiPklTTyBEZWJpYW4gMTMgbmV0IGluc3RhbGw8L3RleHQ+PHRleHQgeD0iMTQwIiB5PSI4MCIgZmlsbD0iIzFEMjQzMCIgZm9udC1zaXplPSIxMi41IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5vZmZpY2llbGxlLCB2w6lyaWZpw6llPC90ZXh0Pjx0ZXh0IHg9IjE0MCIgeT0iOTgiIGZpbGw9IiMxRDI0MzAiIGZvbnQtc2l6ZT0iMTIuNSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+QklPUyArIFVFRkk8L3RleHQ+PGxpbmUgeDE9IjI2MCIgeTE9Ijg1IiB4Mj0iMzMwIiB5Mj0iODUiIHN0cm9rZT0iIzVGNkI3QSIgc3Ryb2tlLXdpZHRoPSIyIiBtYXJrZXItZW5kPSJ1cmwoI2YpIi8+PHRleHQgeD0iMjk1IiB5PSI3OSIgZmlsbD0iIzVGNkI3QSIgZm9udC1zaXplPSIxMiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+Y29uc3RydWlyZS1pc28uc2g8L3RleHQ+PHJlY3QgeD0iMzMwIiB5PSIyMCIgd2lkdGg9IjMzMCIgaGVpZ2h0PSIyNTAiIHJ4PSIxMCIgZmlsbD0iI0Y0RjZGOSIgc3Ryb2tlPSIjMUYzQTVGIiBzdHJva2Utd2lkdGg9IjIiLz48cmVjdCB4PSIzMzAiIHk9IjIwIiB3aWR0aD0iMzMwIiBoZWlnaHQ9IjMwIiByeD0iMTAiIGZpbGw9IiMxRjNBNUYiLz48cmVjdCB4PSIzMzAiIHk9IjM4IiB3aWR0aD0iMzMwIiBoZWlnaHQ9IjEyIiBmaWxsPSIjMUYzQTVGIi8+PHRleHQgeD0iNDk1IiB5PSI0MSIgZmlsbD0iI2ZmZiIgZm9udC1zaXplPSIxNSIgZm9udC13ZWlnaHQ9IjcwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+SVNPIE1DSUUgU2VydmVyPC90ZXh0Pjx0ZXh0IHg9IjQ5NSIgeT0iNzAiIGZpbGw9IiMxRDI0MzAiIGZvbnQtc2l6ZT0iMTIuNSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+aW5pdHJkIDogcHJlc2VlZC5jZmcgKGZyYW7Dp2Fpcyk8L3RleHQ+PHRleHQgeD0iNDk1IiB5PSI4OCIgZmlsbD0iIzFEMjQzMCIgZm9udC1zaXplPSIxMi41IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5iYW5kZWF1IE1DSUUgZGUgbCYjeDI3O2luc3RhbGxhdGV1cjwvdGV4dD48dGV4dCB4PSI0OTUiIHk9IjEwNiIgZmlsbD0iIzFEMjQzMCIgZm9udC1zaXplPSIxMi41IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5tZW51IE1DSUUgOiB0aMOobWUgR1JVQiwgaXNvbGludXg8L3RleHQ+PHRleHQgeD0iNDk1IiB5PSIxMjQiIGZpbGw9IiMxRDI0MzAiIGZvbnQtc2l6ZT0iMTIuNSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+ZW50csOpZXMgc2VydmV1ciAvIGJ1cmVhdSBYZmNlPC90ZXh0Pjx0ZXh0IHg9IjQ5NSIgeT0iMTQyIiBmaWxsPSIjMUQyNDMwIiBmb250LXNpemU9IjEyLjUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPi9tY2llIDogcXVlc3Rpb25zLCBsYXRlLCBwcmVtaWVyIGTDqW1hcnJhZ2U8L3RleHQ+PHRleHQgeD0iNDk1IiB5PSIxNjAiIGZpbGw9IiMxRDI0MzAiIGZvbnQtc2l6ZT0iMTIuNSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+L21jaWUvbWNpZS1zZXJ2ZXItWC5ZLlogKyBndWlkZXMgUERGPC90ZXh0Pjx0ZXh0IHg9IjQ5NSIgeT0iMTc4IiBmaWxsPSIjMUQyNDMwIiBmb250LXNpemU9IjEyLjUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPnJlcG9uc2VzLmNmZyAoZmFjdWx0YXRpZik8L3RleHQ+PGxpbmUgeDE9IjY2MCIgeTE9Ijg1IiB4Mj0iNzMwIiB5Mj0iODUiIHN0cm9rZT0iIzVGNkI3QSIgc3Ryb2tlLXdpZHRoPSIyIiBtYXJrZXItZW5kPSJ1cmwoI2YpIi8+PHRleHQgeD0iNjk1IiB5PSI3OSIgZmlsbD0iIzVGNkI3QSIgZm9udC1zaXplPSIxMiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+Y2zDqSBVU0I8L3RleHQ+PHJlY3QgeD0iNzMwIiB5PSIzMCIgd2lkdGg9IjI1MCIgaGVpZ2h0PSIxMTAiIHJ4PSIxMCIgZmlsbD0iI0Y0RjZGOSIgc3Ryb2tlPSIjMUU4RTRFIiBzdHJva2Utd2lkdGg9IjIiLz48cmVjdCB4PSI3MzAiIHk9IjMwIiB3aWR0aD0iMjUwIiBoZWlnaHQ9IjMwIiByeD0iMTAiIGZpbGw9IiMxRThFNEUiLz48cmVjdCB4PSI3MzAiIHk9IjQ4IiB3aWR0aD0iMjUwIiBoZWlnaHQ9IjEyIiBmaWxsPSIjMUU4RTRFIi8+PHRleHQgeD0iODU1IiB5PSI1MSIgZmlsbD0iI2ZmZiIgZm9udC1zaXplPSIxNSIgZm9udC13ZWlnaHQ9IjcwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+U2VydmV1ciBpbnN0YWxsw6k8L3RleHQ+PHRleHQgeD0iODU1IiB5PSI4MCIgZmlsbD0iIzFEMjQzMCIgZm9udC1zaXplPSIxMi41IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5wcmVtaWVyIGTDqW1hcnJhZ2UgOjwvdGV4dD48dGV4dCB4PSI4NTUiIHk9Ijk4IiBmaWxsPSIjMUQyNDMwIiBmb250LXNpemU9IjEyLjUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPmluc3RhbGwuc2ggKyBwcm9maWw8L3RleHQ+PGxpbmUgeDE9Ijg1NSIgeTE9IjE0MCIgeDI9Ijg1NSIgeTI9IjE5MCIgc3Ryb2tlPSIjNUY2QjdBIiBzdHJva2Utd2lkdGg9IjIiIG1hcmtlci1lbmQ9InVybCgjZikiLz48cmVjdCB4PSI3MzAiIHk9IjE5MCIgd2lkdGg9IjI1MCIgaGVpZ2h0PSI4MCIgcng9IjEwIiBmaWxsPSIjRjRGNkY5IiBzdHJva2U9IiMwRTdDODYiIHN0cm9rZS13aWR0aD0iMiIvPjxyZWN0IHg9IjczMCIgeT0iMTkwIiB3aWR0aD0iMjUwIiBoZWlnaHQ9IjMwIiByeD0iMTAiIGZpbGw9IiMwRTdDODYiLz48cmVjdCB4PSI3MzAiIHk9IjIwOCIgd2lkdGg9IjI1MCIgaGVpZ2h0PSIxMiIgZmlsbD0iIzBFN0M4NiIvPjx0ZXh0IHg9Ijg1NSIgeT0iMjExIiBmaWxsPSIjZmZmIiBmb250LXNpemU9IjE1IiBmb250LXdlaWdodD0iNzAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5odHRwczovL0lQOjEwOTkwPC90ZXh0Pjx0ZXh0IHg9Ijg1NSIgeT0iMjQwIiBmaWxsPSIjMUQyNDMwIiBmb250LXNpemU9IjEyLjUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPmFkbWluIC8gYWRtaW4g4oaSIMOgIGNoYW5nZXI8L3RleHQ+PG1ldGFkYXRhPjxjMnBhOm1hbmlmZXN0PkFBQVdnbXAxYldJQUFBQWVhblZ0WkdNeWNHRUFFUUFRZ0FBQXFnQTRtM0VEWXpKd1lRQUFBQlpjYW5WdFlnQUFBRWRxZFcxa1l6SnRZUUFSQUJDQUFBQ3FBRGliY1FOMWNtNDZZekp3WVRveE1HSTFObUZrTVMxbE5URmhMVFF6T1dNdFlXSmhZaTAxTlRCaU0yUmtPVFJqWkRnQUFBQURsMnAxYldJQUFBQXBhblZ0WkdNeVlYTUFFUUFRZ0FBQXFnQTRtM0VEWXpKd1lTNWhjM05sY25ScGIyNXpBQUFBQUx4cWRXMWlBQUFBUkdwMWJXUmpZbTl5QUJFQUVJQUFBS29BT0p0eEUyTXljR0V1YVc1bmNtVmthV1Z1ZEM1Mk13QUFBQUFZWXpKemFFeTFpQm9aalhNWGQ4cnZDbiswYXlrQUFBQndZMkp2Y3FOcFpHTTZabTl5YldGMGJXbHRZV2RsTDNOMlp5dDRiV3hxYVc1emRHRnVZMlZKUkhnc2VHMXdPbWxwWkRvMVlUVmxaV0V4T0MwM05tWmhMVFF4T1dRdE9UWTBZUzFtWkdJMU1ERTBaV1ZpTTJSc2NtVnNZWFJwYjI1emFHbHdhSEJoY21WdWRFOW1BQUFCNG1wMWJXSUFBQUJCYW5WdFpHTmliM0lBRVFBUWdBQUFxZ0E0bTNFVFl6SndZUzVoWTNScGIyNXpMbll5QUFBQUFCaGpNbk5vYmlRV0NPQWNySGZwazVlemV1VW5QUUFBQVpsalltOXlvbWRoWTNScGIyNXpncUptWVdOMGFXOXVhMk15Y0dFdWIzQmxibVZrYW5CaGNtRnRaWFJsY25PaGEybHVaM0psWkdsbGJuUnpnYUpqZFhKc2VDMXpaV3htSTJwMWJXSm1QV015Y0dFdVlYTnpaWEowYVc5dWN5OWpNbkJoTG1sdVozSmxaR2xsYm5RdWRqTmthR0Z6YUZnZ3BWS0x6cTJ2SFVXWXJnYnBwY3BvNllLanhCaVJEUkthdGorcTh6TVh0ekNrWm1GamRHbHZibmdkWTI5dExtRnVkR2h5YjNCcFl5NWpiR0YxWkdVdWNISnZkbWxrWldScWNHRnlZVzFsZEdWeWM2RjRIMk52YlM1aGJuUm9jbTl3YVdNdWIzSnBaMmx1TFdOdmJtWnBaR1Z1WTJWbmRXNXJibTkzYm10a1pYTmpjbWx3ZEdsdmJuaG1RMnhoZFdSbElIQnliM1pwWkdWa0lIUm9hWE1nWm1sc1pTQmhkQ0IwYUdVZ2NtVnhkV1Z6ZENCdlppQmhJSFZ6WlhJZ1lXNWtJRzFoZVNCb1lYWmxJR055WldGMFpXUWdiM0lnYlc5a2FXWnBaV1FnZEdobElHWnBiR1VnWTI5dWRHVnVkSE11YlhOdlpuUjNZWEpsUVdkbGJuU2haRzVoYldWbVEyeGhkV1JsY21Gc2JFRmpkR2x2Ym5OSmJtTnNkV1JsWlBVQUFBRElhblZ0WWdBQUFFQnFkVzFrWTJKdmNnQVJBQkNBQUFDcUFEaWJjUk5qTW5CaExtaGhjMmd1WkdGMFlRQUFBQUFZWXpKemFJekRHYTJIbjNOaTlZWUpYNGE4MGJ3QUFBQ0FZMkp2Y3FWallXeG5abk5vWVRJMU5tTndZV1JNQUFBQUFBQUFBQUFBQUFBQVpHaGhjMmhZSUdSS1ZTRXJsNUIwRnRXd08yRnl3OFkzTWw5elZiOHg0M2NNa1ErR3R6cWxaRzVoYldWdWFuVnRZbVlnYldGdWFXWmxjM1JxWlhoamJIVnphVzl1YzRHaVpYTjBZWEowR1E1QlpteGxibWQwYUJrZUJBQUFBajVxZFcxaUFBQUFKMnAxYldSak1tTnNBQkVBRUlBQUFLb0FPSnR4QTJNeWNHRXVZMnhoYVcwdWRqSUFBQUFDRDJOaWIzS2xZMkZzWjJaemFHRXlOVFpwYzJsbmJtRjBkWEpsZUUxelpXeG1JMnAxYldKbVBTOWpNbkJoTDNWeWJqcGpNbkJoT2pFd1lqVTJZV1F4TFdVMU1XRXRORE01WXkxaFltRmlMVFUxTUdJelpHUTVOR05rT0M5ak1uQmhMbk5wWjI1aGRIVnlaV3BwYm5OMFlXNWpaVWxFZUN4NGJYQTZhV2xrT2pSaVpXRTVOVGhqTFRkbU9EZ3RORGsxTlMxaU56VTNMVEpoWm1JMk5HVTVPV0l3TW5KamNtVmhkR1ZrWDJGemMyVnlkR2x2Ym5PRG9tTjFjbXg0TFhObGJHWWphblZ0WW1ZOVl6SndZUzVoYzNObGNuUnBiMjV6TDJNeWNHRXVhVzVuY21Wa2FXVnVkQzUyTTJSb1lYTm9XQ0NsVW92T3JhOGRSWml1QnVtbHltanBncVBFR0pFTkVwcTJQNnJ6TXhlM01LSmpkWEpzZUNwelpXeG1JMnAxYldKbVBXTXljR0V1WVhOelpYSjBhVzl1Y3k5ak1uQmhMbUZqZEdsdmJuTXVkakprYUdGemFGZ2dBU0FHVStNM0ovZG8wdUpodnFDMGlpZXVSTkhHbmRFakcvNlp1Y1V3YXlHaVkzVnliSGdwYzJWc1ppTnFkVzFpWmoxak1uQmhMbUZ6YzJWeWRHbHZibk12WXpKd1lTNW9ZWE5vTG1SaGRHRmthR0Z6YUZnZ2pENURUbUc1a1A2dE94c3JJeFM3cEd4QXpkVGphSFp0Q0ZPeHJLczFHL1IwWTJ4aGFXMWZaMlZ1WlhKaGRHOXlYMmx1Wm0ralpHNWhiV1Z2UVc1MGFISnZjR2xqSUVacGJHVnpaM1psY25OcGIyNWxNUzR3TGpCcmMzQmxZMVpsY25OcGIyNWxNaTQwTGpBQUFCQTRhblZ0WWdBQUFDaHFkVzFrWXpKamN3QVJBQkNBQUFDcUFEaWJjUU5qTW5CaExuTnBaMjVoZEhWeVpRQUFBQkFJWTJKdmN0S0VXUUlTb2dFbUdDRlpBZ293Z2dJR01JSUJqYUFEQWdFQ0FoUkE1YUFLN3NJNTBMNjRnL29HUWdVOVoxVVRBREFLQmdncWhrak9QUVFEQXpCSk1SY3dGUVlEVlFRS0V3NUJiblJvY205d2FXTXNJRkJDUXpFdU1Dd0dBMVVFQXhNbFFXNTBhSEp2Y0dsaklFTnZiblJsYm5RZ1EzSmxaR1Z1ZEdsaGJITWdVbTl2ZENCRFFUQWVGdzB5TmpBNE1EY3hPRFF6TlRaYUZ3MHlPREE0TURZeE9UUXpOVFphTUVReEZ6QVZCZ05WQkFvVERrRnVkR2h5YjNCcFl5d2dVRUpETVNrd0p3WURWUVFERXlCQmJuUm9jbTl3YVdNZ1EyeGhkV1JsSUVOdmJuUmxiblFnVTJsbmJtbHVaekJaTUJNR0J5cUdTTTQ5QWdFR0NDcUdTTTQ5QXdFSEEwSUFCSmg2Q212TFVCZ0ZGTlUwdlVLbE9WdEU2ZGpkMTdMNVN1d1gwTGVtRmlzQk0zZGtkLzNjeWp4RkEzUW81UzQ2ZlgwL2loWTBWWjdtZmI5S0Y3MDN0NU9qV0RCV01BNEdBMVVkRHdFQi93UUVBd0lIZ0RBVkJnTlZIU1VFRGpBTUJnb3JCZ0VFQVlQb1hnSUJNQXdHQTFVZEV3RUIvd1FDTUFBd0h3WURWUjBqQkJnd0ZvQVV6bEhpQklGT1pGc2orT1BFejVvK25NSFhYTUl3Q2dZSUtvWkl6ajBFQXdNRFp3QXdaQUl3TVhNZEZKNEJldExMVlk3T1J1RTlub3FiYkFaT1puL2FBclh5VHdGQVpmS3JQenhGMnZQb0pOZjErVUNkZzFYR0FqQndYMXpkOVdHcVlrcW1MNVNGcXcxUXlTanIxekpmcEpNOSsxcmREd1NQTE1PUE9qS3VpWGpvVS9wVVVlRzlSd21oWTNCaFpGa05uZ0FBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQVBaWVFDZk9oUHN1dzRRQXJycE8rNTA1UHFxM3ZteEM4YVBwbGVOZ0U4MXpBazZFTCtYTzFvTHZIbm11RHA5dGVBTDl3NU1xYVZYUGhNQmhQd1JTYlBhdVFNUT08L2MycGE6bWFuaWZlc3Q+PC9tZXRhZGF0YT48L3N2Zz4="><div class="pied"><b>Version 2.0.0</b> — MCIE Server pour Debian 13 « trixie » · licence GPL-3.0<br>23 décembre 2026 — Serge Martins · Martins &amp; Cie · inframcie.fr · github.com/mcie-project/mcie-server</div></section><section class="som-page"><h2 class="nonum">Sommaire</h2><ul class="sommaire"><li class="n2"><a href="#1-ce-qu-il-faut">1. Ce qu'il faut</a></li><li class="n2"><a href="#2-trois-facons-d-installer">2. Trois façons d'installer</a></li><li class="n2"><a href="#3-methode-a-iso">3. Méthode A — ISO</a></li><li class="n2"><a href="#4-methode-b-zip-sur-une-debian-13-existante">4. Méthode B — zip sur une Debian 13 existante</a></li><li class="n2"><a href="#5-methode-c-sans-questions">5. Méthode C — sans questions</a></li><li class="n2"><a href="#6-apres-l-installation">6. Après l'installation</a></li><li class="n2"><a href="#7-mettre-a-jour">7. Mettre à jour</a></li><li class="n2"><a href="#8-revenir-en-arriere">8. Revenir en arrière</a></li></ul></section>
+<h2 id="1-ce-qu-il-faut">1. Ce qu'il faut</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th>Minimum</th>
+<th>Conseillé</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Machine</td>
+<td>PC, mini-PC, portable ou machine virtuelle x86-64</td>
+<td>2 cœurs et plus</td>
+</tr>
+<tr>
+<td>Mémoire</td>
+<td>2 Go</td>
+<td>4 Go ; <strong>8 Go</strong> avec les applications</td>
+</tr>
+<tr>
+<td>Disque</td>
+<td>25 Go</td>
+<td>100 Go avec les applications et les sauvegardes</td>
+</tr>
+<tr>
+<td>Réseau</td>
+<td>une carte</td>
+<td>deux cartes pour une passerelle (zones verte et rouge)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="2-trois-facons-d-installer">2. Trois façons d'installer</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Méthode</th>
+<th>Fichier</th>
+<th>Section</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A — ISO sur une machine physique ou virtuelle</td>
+<td><code>mcie-server-2.0.0-debian-13-amd64-netinst.iso</code> (Releases)</td>
+<td>3</td>
+</tr>
+<tr>
+<td>B — zip sur une Debian 13 existante</td>
+<td><code>mcie-server-2.0.0-debian13.zip</code> (<code>telechargements/</code>)</td>
+<td>4</td>
+</tr>
+<tr>
+<td>C — sans questions</td>
+<td><code>iso/reponses.cfg</code></td>
+<td>5</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3-methode-a-iso">3. Méthode A — ISO</h2>
+<ol>
+<li>Téléchargez l'ISO dans les <strong>Releases</strong> (https://github.com/mcie-project/mcie-server/releases), ou fabriquez-la : <code>sh telechargements/fabriquer-iso-mcie-server.sh debian-13.X.0-amd64-netinst.iso</code> (guide 9).</li>
+<li>Vérifiez-la : <code>sha256sum -c mcie-server-2.0.0-debian-13-amd64-netinst.iso.sha256</code>.</li>
+<li>Copiez-la sur une clé USB (Rufus en mode <strong>DD</strong>, balenaEtcher, Ventoy) ou montez-la dans <strong>VMware Workstation Pro</strong> (Debian 12.x 64 bits ou plus récent, 4 Go, 40 Go, carte en <em>pont</em>, UEFI ou BIOS).</li>
+<li>Menu MCIE : <strong>serveur</strong> (ligne de commande) ou <strong>bureau graphique Xfce</strong>.</li>
+<li>Questions MCIE : profil, applications et serveurs à installer, domaine, nom complet, e-mail Let's Encrypt.</li>
+<li>Premier démarrage : tout s'installe seul (<code>sudo tail -f /var/log/mcie-installation.log</code>), puis portail <code>https://IP:10990</code>, compte <code>admin</code> / <code>admin</code>, nouveau mot de passe exigé.</li>
+</ol>
+<h2 id="4-methode-b-zip-sur-une-debian-13-existante">4. Méthode B — zip sur une Debian 13 existante</h2>
+<pre><code>sudo apt-get install -y unzip
+unzip mcie-server-2.0.0-debian13.zip &amp;&amp; cd mcie-server-2.0.0
+sudo sh install.sh --profil fichiers                       # ou passerelle, ad, web, webcomplet, complet, mcie, applis ; --minimal
+sudo sh install.sh --applis mcie_itsm,mcie_visio,nginx      # applications et serveurs à la carte
+</code></pre>
+<h2 id="5-methode-c-sans-questions">5. Méthode C — sans questions</h2>
+<p>Copiez <code>iso/reponses.cfg.exemple</code> en <code>iso/reponses.cfg</code> (type, domaine, nom, profil, applications, mot de passe), puis construisez l'ISO. <strong>Le fichier est copié en clair sur l'ISO</strong> : ne diffusez pas une ISO construite avec lui.</p>
+<h2 id="6-apres-l-installation">6. Après l'installation</h2>
+<ul>
+<li>Portail : <code>https://IP:10990</code> (adresse affichée à l'écran de connexion, ou <code>mcie-portail</code>).</li>
+<li><strong>Assistant de démarrage</strong> : nom, zones du réseau, certificat, double authentification (guide 2).</li>
+<li>Vérifier : portail › <em>Diagnostic</em>, ou <code>sudo mcie-server --diagnostic</code>.</li>
+</ul>
+<h2 id="7-mettre-a-jour">7. Mettre à jour</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Commande</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>depuis GitHub (Release la plus récente)</td>
+<td>portail › <em>Aide › Mise à jour (GitHub)</em>, ou <code>sudo mcie-mise-a-jour</code></td>
+</tr>
+<tr>
+<td>voir seulement les versions</td>
+<td><code>sudo mcie-mise-a-jour --verifier</code></td>
+</tr>
+<tr>
+<td>sans Internet, avec le zip</td>
+<td><code>sudo mcie-mise-a-jour --depuis /chemin/du/dossier</code> (dossier contenant <code>mcie-server-*-debian13.zip</code> et <code>SHA256SUMS</code>)</td>
+</tr>
+<tr>
+<td>à la main</td>
+<td><code>unzip mcie-server-X.Y.Z-debian13.zip &amp;&amp; cd mcie-server-X.Y.Z &amp;&amp; sudo sh install.sh</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>La mise à jour vérifie l'empreinte SHA-256, garde la configuration (<code>/etc/mcie-server</code>) et réapplique les réglages. Les <strong>applications MCIE</strong> déjà installées sont mises à jour avec la version fournie (journal : <code>/var/log/mcie-server-maj-APPLI.log</code>).</p>
+<h2 id="8-revenir-en-arriere">8. Revenir en arrière</h2>
+<ul>
+<li><strong>Réseau et pare-feu</strong> : sans confirmation sous 3 minutes, l'ancienne configuration revient seule.</li>
+<li><strong>Un fichier refusé</strong> par l'outil de vérification du service n'est jamais utilisé : l'ancien est remis.</li>
+<li><strong>Version précédente</strong> : <code>sudo mcie-mise-a-jour --depuis DOSSIER</code> avec le zip de la version voulue.</li>
+<li><strong>Données</strong> : restauration depuis la sauvegarde restic (guide 8).</li>
+</ul><nav class="nav-bas"><a class="prec" href="mcie-server-13-applications-mcie.html">← Guide 13 : Applications MCIE</a><a class="suiv" href="mcie-server-guide-complet.html">Guide complet →</a></nav><p class="haut"><a href="#">↑ Haut de page</a></p></main></body></html>

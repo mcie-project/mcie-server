@@ -91,10 +91,13 @@ PROFILS = {
     'fichiers': ('Serveur de fichiers', ['annuaire', 'partages', 'ntp', 'sauvegarde', 'fail2ban', 'antivirus', 'supervision', 'majauto']),
     'passerelle': ('Passerelle et pare-feu', ['parefeu', 'dhcpdns', 'vpn', 'proxy', 'bouclier', 'fail2ban', 'ntp', 'supervision', 'majauto']),
     'ad': ('Contrôleur de domaine', ['annuaire', 'partages', 'ntp', 'dhcpdns', 'sauvegarde', 'fail2ban', 'majauto']),
-    'web': ('Serveur web', ['web', 'bdd', 'ftp', 'sauvegarde', 'fail2ban', 'bouclier', 'majauto']),
+    'web': ('Serveur web', ['web', 'php', 'bdd', 'ftp', 'sauvegarde', 'fail2ban', 'bouclier', 'majauto']),
+    'webcomplet': ('Serveurs web complets (Apache, Nginx, Tomcat, PHP, MariaDB 11.8 et 10.11, phpMyAdmin)',
+                   ['web', 'php', 'nginx', 'tomcat', 'bdd', 'conteneurs', 'mariadb10', 'phpmyadmin', 'ftp', 'sauvegarde', 'fail2ban', 'bouclier', 'majauto']),
     'complet': ('Tout-en-un (PME / école)', ['annuaire', 'partages', 'parefeu', 'dhcpdns', 'vpn', 'web', 'bdd', 'ntp', 'sauvegarde', 'fail2ban',
                                             'bouclier', 'antivirus', 'supervision', 'majauto', 'impression']),
-    'applis': ('Applications de gestion (GLPI, OCS, Zabbix, Kanboard, Nextcloud)', ['web', 'conteneurs', 'glpi', 'ocs', 'zabbix', 'kanboard', 'nextcloud',
+    'mcie': ('Applications MCIE (ITSM, Supervision, Kanban, Visio, Cloud)', list(M.MCIE_PAR_CLE) + ['sauvegarde', 'fail2ban', 'majauto']),
+    'applis': ('Applications d\'autres éditeurs (GLPI, OCS, Zabbix, Kanboard, Nextcloud)', ['web', 'conteneurs', 'glpi', 'ocs', 'zabbix', 'kanboard', 'nextcloud',
                                                                                   'sauvegarde', 'fail2ban', 'majauto']),
 }
 
@@ -153,8 +156,10 @@ def installer_modules(q, cles):
         if not os.path.exists(P(certificats.CRT)):
             certificats.autosigne(c2)
         return '\n'.join(('✓ ' if ok else '✗ ') + t for ok, t in apply.appliquer(c2))
-    et = ([('apt-get update', ['apt-get', 'update', '-q'], APT_ENV),
+    from . import serveurs
+    et = serveurs.avant_apt(cfg, a_installer) + ([('apt-get update', ['apt-get', 'update', '-q'], APT_ENV),
            ('apt-get install (%d paquets)' % len(paq), ['apt-get', 'install', '-y', '-q', '--no-install-recommends'] + paq, APT_ENV)] if paq else [])
+    et += serveurs.apres_apt(cfg, a_installer)
     et.append(('activation et application', finir, None))
     if not job_start('modules', et):
         return [(False, 'Une installation est déjà en cours.')]
@@ -277,7 +282,7 @@ def p_module(q, cle):
             cols = [('Configuration', lambda el: '' if el.get('cle_publique') else '<a href="/telecharger/wg/%s">.conf</a> · <a href="/m/vpn?qr=%s">QR code</a>' % (e(el['nom']), e(el['nom'])))]
         if cle == 'vpn' and nom == 'clients_ovpn':
             cols = [('Fichier', lambda el: '<a href="/telecharger/ovpn/%s">%s.ovpn</a>' % (e(el['nom']), e(el['nom'])))]
-        if cle == 'bdd':
+        if cle in ('bdd', 'mariadb10'):
             cols = [('Mot de passe', lambda el: '<code>%s</code>' % e(el.get('mdp', '')))]
         h += carte(spec['titre'], tableau(spec, d['listes'].get(nom, []), q.sess, act, nom, cols))
     return P_(q, m['titre'], h, act)
@@ -572,6 +577,153 @@ def y_appli(q, m, d, do):
 for _c in ('glpi', 'ocs', 'zabbix', 'kanboard', 'nextcloud'):
     EXTRAS[_c] = x_appli
     ACTIONS_MOD[_c] = y_appli
+
+
+# ------------------------------------------------------------------ serveurs web, PHP, Tomcat, MariaDB 10.11, phpMyAdmin (2.0)
+@extra('php')
+def x_php(q, m, d):
+    from . import serveurs
+    r = d['reglages']
+    lignes = ''
+    for v in M.VERSIONS_PHP:
+        coche = r.get('v' + v.replace('.', ''))
+        inst = os.path.exists(P('/usr/sbin/php-fpm%s' % v))
+        etat = (etat_svc('php%s-fpm' % v) if inst else '<span class="warn">à installer</span>') if coche else ('<span class="help">installé, non coché</span>' if inst else '—')
+        orig = 'Debian 13' if v == M.PHP_DEBIAN else 'dépôt Sury'
+        fin = M.PHP_FIN[v]
+        alerte = ' class="ko"' if v in ('7.4', '8.0', '8.1') and coche else ''
+        lignes += '<tr><td><b>PHP %s</b>%s</td><td>%s</td><td%s>%s</td><td>%s</td><td><code>/run/php/php%s-fpm.sock</code></td></tr>' % (
+            e(v), ' (par défaut)' if v == serveurs.version_defaut(q.cfg) else '', e(orig), alerte, e(fin), etat, e(v))
+    h = '<table><tr><th>Version</th><th>Origine</th><th>Support</th><th>État</th><th>Socket PHP-FPM</th></tr>%s</table>' % lignes
+    h += ('<p class="help">Cochez les versions dans « Réglages », enregistrez, puis cliquez sur « Installer les versions cochées ». '
+          'Les versions autres que %s viennent du dépôt d\'Ondřej Surý (packages.sury.org), un dépôt tiers reconnu mais non officiel Debian ; '
+          'MCIE Server l\'ajoute avec des priorités qui laissent PHP %s et les paquets « php-* » génériques à Debian. '
+          'PHP 7.4, 8.0 et 8.1 ne reçoivent plus de correctifs de sécurité du projet PHP : réservez-les aux anciennes applications, '
+          'sur le réseau local.</p>') % (M.PHP_DEBIAN, M.PHP_DEBIAN)
+    h += ('<p class="help">Dans Apache (« Sites web ») et Nginx, chaque site choisit sa version : champ « PHP ». '
+          'En ligne de commande : <code>php8.2 -v</code>, <code>php</code> = version par défaut.</p>')
+    h += form('/m/php', q.sess, cache(do='installer_versions'), 'Installer les versions cochées')
+    return carte('Versions de PHP', h)
+
+
+@action_mod('php')
+def y_php(q, m, d, do):
+    if do != 'installer_versions':
+        return [(False, 'Action inconnue.')]
+    from . import serveurs
+    from .core import APT_ENV, load_cfg
+    paq = [p for p in M.paquets(m, d['reglages']) if not checks.pkg_installe(p)]
+    et = serveurs.avant_apt(q.cfg, ['php'])
+    if paq:
+        et += [('apt-get update', ['apt-get', 'update', '-q'], APT_ENV),
+               ('apt-get install (%d paquets)' % len(paq), ['apt-get', 'install', '-y', '-q', '--no-install-recommends'] + paq, APT_ENV)]
+    et.append(('application', lambda: '\n'.join(('✓ ' if ok else '✗ ') + t for ok, t in apply.appliquer(load_cfg())), None))
+    ok = job_start('modules', et)
+    audit(q.user, 'versions de PHP', ', '.join(M.versions_php(d['reglages'])))
+    return [(ok, ('Installation lancée : PHP %s. Suivez le déroulement dans le Centre logiciel.' % ', '.join(M.versions_php(d['reglages'])))
+             if ok else 'Une installation est déjà en cours.')]
+
+
+@extra('nginx')
+def x_nginx(q, m, d):
+    r = d['reglages']
+    ph, ps = r.get('port_http'), r.get('port_https')
+    h = '<p>Nginx écoute sur les ports <b>%s</b> (HTTP) et <b>%s</b> (HTTPS) : <a href="https://%s:%s/" target="_blank" rel="noopener">https://%s:%s/</a></p>' % (
+        e(ph), e(ps), e(gen.fqdn(q.cfg)), e(ps), e(gen.fqdn(q.cfg)), e(ps))
+    if q.cfg['modules']['web'].get('installe') and int(ph or 0) in (80, 443) or int(ps or 0) in (80, 443) and q.cfg['modules']['web'].get('installe'):
+        h += '<p class="ko">Apache est installé : il utilise déjà les ports 80 et 443. Choisissez d\'autres ports pour Nginx (8081 et 8444 par défaut).</p>'
+    h += ('<p class="help">Configuration générée : <code>/etc/nginx/conf.d/mcie.conf</code>. Vos propres fichiers peuvent aller dans '
+          '<code>/etc/nginx/sites-enabled/</code> (MCIE Server n\'y touche pas). Un site est soit un dossier (pages, PHP), soit un proxy inverse '
+          '(champ « proxy inverse vers »), WebSocket compris.</p>')
+    rc, out = run(['nginx', '-v'], ro=True, timeout=10)
+    return carte('Nginx', h + '<pre>%s</pre>' % e(out))
+
+
+@extra('tomcat')
+def x_tomcat(q, m, d):
+    from . import serveurs
+    r = d['reglages']
+    v = r.get('version') or '10'
+    url = 'https://%s/' % serveurs.nom_tomcat(q.cfg)
+    env = serveurs.secrets_fichier('tomcat', []) if os.path.exists(P(serveurs.ENV_DIR + '/tomcat.env')) else {}
+    h = '<p><a class="btn" href="%s" target="_blank" rel="noopener">Ouvrir Tomcat</a> <code>%s</code></p>' % (e(url), e(url))
+    if r.get('gestionnaire'):
+        h += '<table><tr><th>Gestionnaire</th><td><code>%smanager/html</code></td></tr><tr><th>Compte</th><td><code>admin</code></td></tr>' \
+             '<tr><th>Mot de passe</th><td><code>%s</code></td></tr></table>' % (e(url), e(env.get('TOMCAT_ADMIN_PASSWORD', '(créé à la première application)')))
+    h += ('<p class="help">Déposez un fichier <code>.war</code> dans <code>/var/lib/tomcat%s/webapps/</code> (déploiement automatique) ou par le gestionnaire. '
+          'Tomcat écoute sur 127.0.0.1:%s ; Apache le publie en HTTPS sous le nom %s (pensez au DNS et au certificat). '
+          'Journaux : <code>/var/log/tomcat%s/</code>.</p>') % (e(v), e(r.get('port')), e(serveurs.nom_tomcat(q.cfg)), e(v))
+    return carte('Tomcat %s' % ('11' if v == '11' else '10.1'), h)
+
+
+@extra('mariadb10')
+def x_mariadb10(q, m, d):
+    from . import serveurs
+    r = d['reglages']
+    env = serveurs.secrets_fichier('mariadb10', []) if os.path.exists(P(serveurs.ENV_DIR + '/mariadb10.env')) else {}
+    h = ('<table><tr><th>Serveur</th><td><code>127.0.0.1</code> port <code>%s</code>%s</td></tr>'
+         '<tr><th>Compte root</th><td><code>root</code> / <code>%s</code></td></tr>'
+         '<tr><th>Console</th><td><code>sudo mcie-mariadb10 console</code></td></tr></table>') % (
+        e(r.get('port')), ' (et depuis le réseau local)' if r.get('reseau') else '', e(env.get('MARIADB_ROOT_PASSWORD', '(créé à la première application)')))
+    h += ('<p class="help">MariaDB 10.11 LTS tourne dans un conteneur (image officielle MariaDB), car Debian 13 fournit la 11.8. '
+          'Données : <code>/var/lib/mcie-server/mariadb10</code> ; export chaque nuit avec les sauvegardes (<code>/var/backups/mcie-bdd</code>). '
+          'Connexion d\'une application : hôte 127.0.0.1, port %s (pas « localhost », qui désigne le socket de la 11.8).</p>') % e(r.get('port'))
+    rc, out = run(['podman', 'ps', '-a', '--filter', 'name=mcie-mariadb10', '--format', '{{.Names}}  {{.Status}}  {{.Image}}'], ro=True, timeout=20)
+    h += '<pre>%s</pre>' % e(out.strip() or 'conteneur pas encore créé : cliquez sur « Appliquer maintenant »')
+    h += form('/m/mariadb10', q.sess, cache(do='maj'), 'Mettre à jour maintenant (dernière 10.11)')
+    return carte('MariaDB 10.11', h)
+
+
+@action_mod('mariadb10')
+def y_mariadb10(q, m, d, do):
+    if do != 'maj':
+        return [(False, 'Action inconnue.')]
+    ok = job_start('maj-mariadb10', [('téléchargement de la dernière 10.11 et redémarrage', ['/usr/local/sbin/mcie-mariadb10', 'maj'], None)])
+    audit(q.user, 'mise à jour', 'MariaDB 10.11')
+    return [(ok, 'Mise à jour de MariaDB 10.11 lancée.')]
+
+
+@extra('phpmyadmin')
+def x_phpmyadmin(q, m, d):
+    url = 'https://%s/phpmyadmin/' % gen.fqdn(q.cfg)
+    h = '<p><a class="btn" href="%s" target="_blank" rel="noopener">Ouvrir phpMyAdmin</a> <code>%s</code></p>' % (e(url), e(url))
+    h += ('<p class="help">Connectez-vous avec un compte MariaDB : ceux créés dans « MariaDB 11.8 et PostgreSQL » ou « MariaDB 10.11 », '
+          'ou root de MariaDB 10.11. La liste « Serveur » de la page de connexion choisit entre MariaDB 11.8 et 10.11. '
+          'Accès réservé aux zones réglées ci-dessous, en HTTPS seulement.</p>')
+    return carte('phpMyAdmin', h)
+
+
+# ------------------------------------------------------------------ applications MCIE embarquées (2.0)
+def x_mcie(q, m, d):
+    from . import serveurs
+    url = 'https://%s:%d/' % (gen.fqdn(q.cfg), m['port_mcie'])
+    login, mdp = serveurs.identifiants_mcie(q.cfg, m['cle'])
+    h = '<p><a class="btn" href="%s" target="_blank" rel="noopener">Ouvrir %s</a> <code>%s</code></p>' % (e(url), e(m['titre']), e(url))
+    h += ('<table><tr><th>Compte administrateur</th><td><code>%s</code></td></tr><tr><th>Mot de passe initial</th><td><code>%s</code></td></tr>'
+          '<tr><th>Service</th><td>%s %s</td></tr></table>') % (e(login), e(mdp), e(m['mcie']), etat_svc(m['mcie']))
+    h += ('<p class="help">Changez le mot de passe à la première connexion (menu du compte). Certificat auto-signé au départ : '
+          'l\'application propose ensuite Let\'s Encrypt ou votre propre certificat. Configuration : <code>/etc/%s</code>, données : <code>/var/lib/%s</code> '
+          '(sauvegardées avec MCIE Server), commandes : <code>sudo %s-diagnostic</code>, <code>%s-sauvegarde</code>, <code>%s-restaurer</code>.</p>') % (
+        e(m['mcie']), e(m['mcie']), e(m['mcie']), e(m['mcie']), e(m['mcie']))
+    if m['cle'] == 'mcie_visio':
+        h += ('<p class="help">Relais vidéo coturn : ports 3478 (TCP et UDP) et 49160-49400 (UDP), ouverts pour la zone choisie. '
+              'Pour des participants sur Internet : renseignez l\'adresse IP publique, puis redirigez ces ports sur la box.</p>')
+    h += form('/m/' + m['cle'], q.sess, cache(do='maj'), 'Mettre à jour (version fournie avec MCIE Server)')
+    return carte('Application MCIE', h)
+
+
+def y_mcie(q, m, d, do):
+    if do != 'maj':
+        return [(False, 'Action inconnue.')]
+    from . import serveurs
+    ok = job_start('maj-' + m['cle'], [serveurs.etape_installer_mcie(m['cle'])])
+    audit(q.user, 'mise à jour application', m['titre'])
+    return [(ok, 'Mise à jour de %s lancée.' % m['titre'])]
+
+
+for _c in M.MCIE_PAR_CLE:
+    EXTRAS[_c] = x_mcie
+    ACTIONS_MOD[_c] = y_mcie
 
 
 @extra('antivirus')

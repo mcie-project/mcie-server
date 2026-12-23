@@ -73,7 +73,7 @@ Domaine XMPP (vide : celui du serveur), salons `conference.inframcie.fr`, fédé
 
 ## 6. Conteneurs (Podman)
 
-GLPI, OCS Inventory, Zabbix, Kanboard et Nextcloud (avec Office) sont installés **tout prêts** par le groupe *Applications* (guide 11). Pour d'autres applications (Mattermost, Uptime Kuma…) :
+Nginx, Tomcat, les versions de PHP 7.4 à 8.5, MariaDB 10.11 et phpMyAdmin ont leur guide : **guide 12**. Les applications MCIE (ITSM, Supervision, Kanban, Visio, Cloud) sont fournies avec MCIE Server (guide 13) ; GLPI, OCS Inventory, Zabbix, Kanboard et Nextcloud (avec Office) sont installés **tout prêts** par le groupe *Autres applications* (guide 11). Pour d'autres applications (Mattermost, Uptime Kuma…) :
 
 ```bash
 sudo podman run -d --name uptime -p 8081:3001 docker.io/louislam/uptime-kuma:1

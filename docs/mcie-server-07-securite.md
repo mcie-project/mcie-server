@@ -1,4 +1,4 @@
-> **MCIE Server 1.0.0** · Guide 7 · 18 décembre 2026 · [PDF](pdf/mcie-server-07-securite.pdf) · [HTML](html/mcie-server-07-securite.html)
+> **MCIE Server 2.0.0** · Guide 7 · 23 décembre 2026 · [PDF](pdf/mcie-server-07-securite.pdf) · [HTML](html/mcie-server-07-securite.html)
 
 # Sécurité
 

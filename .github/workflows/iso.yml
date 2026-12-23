@@ -1,89 +1,50 @@
-# Construit l'ISO MCIE Server (Debian 13 net install) : à la demande, et à chaque étiquette v* (jointe à la Release
-# avec le zip de l'application et SHA256SUMS, pour « sudo mcie-mise-a-jour »).
+# Construit l'ISO MCIE Server (Debian 13 net install) et la publie dans la Release.
+#  - étiquette vX.Y.Z (envoyée par publier/publier-github) : Release créée TOUT DE SUITE avec les fichiers de
+#    telechargements/ (dont le zip et SHA256SUMS utilisés par « sudo mcie-mise-a-jour »), puis l'ISO est ajoutée
+#    à la fin de la construction (15 à 25 minutes) ;
+#  - Actions › ISO › Run workflow : même chose (case « publier » cochée), sans repousser d'étiquette ;
+#  - les contrôles tournent à part : ils n'empêchent pas l'ISO d'être construite et publiée.
 name: ISO
 on:
   workflow_dispatch:
     inputs:
       publier:
-        description: "Publier aussi la Release (étiquette vVERSION)"
+        description: "Créer ou compléter la Release vVERSION (ISO comprise)"
         type: boolean
         default: true
   push:
     tags: ['v*']
 permissions:
   contents: write
+concurrency:
+  group: iso-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
-  iso:
+  controles:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - name: Outils
-        run: sudo apt-get update && sudo apt-get install -y xorriso cpio gzip shellcheck
       - name: Contrôles (Python, sh)
         run: |
           python3 -m py_compile mcie-server/mcserver/*.py
           for f in mcie-server/install.sh mcie-server/systeme/*.sh mcie-server/bureau/*.sh iso/*.sh iso/mcie/*.sh; do sh -n "$f"; done
-      - name: ISO officielle Debian 13 (vérifiée)
-        run: |
-          BASE=https://cdimage.debian.org/debian-cd/current/amd64/iso-cd
-          curl -fsSLO $BASE/SHA256SUMS
-          ISO=$(awk '/-amd64-netinst\.iso$/ && !/debian-edu|debian-mac/ {print $2; exit}' SHA256SUMS)
-          curl -fsSLO $BASE/$ISO
-          grep " $ISO\$" SHA256SUMS | sha256sum -c -
-          echo "ISO=$ISO" >> "$GITHUB_ENV"
-      - name: Construction
-        run: sh iso/construire-iso.sh "$ISO"
-      - name: Zip de l'application (mise à jour par mcie-mise-a-jour)
+          for f in mcie-server/applis-mcie/*/install.sh; do bash -n "$f"; done
+
+  iso:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Version et notes
         run: |
           V=$(sed -n "s/^VERSION = '\(.*\)'/\1/p" mcie-server/mcserver/core.py)
-          mkdir -p sortie/mcie-server-$V && cp -r mcie-server/. sortie/mcie-server-$V/
-          mkdir -p sortie/mcie-server-$V/guides && cp docs/pdf/*.pdf sortie/mcie-server-$V/guides/ 2>/dev/null || true
-          (cd sortie && zip -qr ../mcie-server-$V-debian13.zip mcie-server-$V)
-          sha256sum mcie-server-$V-debian13.zip > SHA256SUMS
-          ISO_OUT=$(ls mcie-server-*.iso | head -n 1)
-          sha256sum "$ISO_OUT" >> SHA256SUMS
-          for x in telechargements/mcie-server-iso-kit-*.zip telechargements/mcie-server-*-documentation-pdf-html.zip telechargements/fabriquer-iso-mcie-server.sh; do
-            [ -f "$x" ] && cp "$x" . && sha256sum "$(basename "$x")" >> SHA256SUMS
-          done
           echo "V=$V" >> "$GITHUB_ENV"
-          echo "ISO_OUT=$ISO_OUT" >> "$GITHUB_ENV"
-      - name: Notes de version
-        run: |
-          {
-            echo "## MCIE Server $V pour Debian 13 « trixie »"
-            echo
-            echo "Serveur d'infrastructure, successeur libre de NethServer 7 : fichiers, annuaire (jusqu'à Active Directory), pare-feu, DNS/DHCP, VPN, web, sauvegardes,"
-            echo "et les applications **GLPI, OCS Inventory, Zabbix, Kanboard et Nextcloud Hub** (dernières versions, choisies pendant l'installation)."
-            echo
-            echo "### Télécharger"
-            echo "| Fichier | Usage |"
-            echo "|---|---|"
-            echo "| \`$ISO_OUT\` | **ISO d'installation** (BIOS et UEFI) : clé USB avec Rufus, balenaEtcher ou \`dd\` |"
-            echo "| \`mcie-server-$V-debian13.zip\` | application seule, pour un Debian 13 déjà installé (\`sudo sh install.sh\`) |"
-            echo "| \`mcie-server-iso-kit-$V-debian13.zip\` | kit pour fabriquer l'ISO vous-même |"
-            echo "| \`mcie-server-$V-documentation-pdf-html.zip\` | tous les guides (PDF et HTML) |"
-            echo "| \`SHA256SUMS\` | sommes de contrôle : \`sha256sum -c SHA256SUMS --ignore-missing\` |"
-            echo
-            echo "Après l'installation : portail \`https://IP-DU-SERVEUR:10990\`, compte \`admin\` / \`admin\` (nouveau mot de passe exigé)."
-            echo
-            echo "### Nouveautés"
-            awk -v v="$V" '$0 ~ "^## "v {f=1; next} /^## / && f {exit} f' CHANGELOG.md
-            echo
-            echo "Construit à partir de l'ISO officielle Debian \`$ISO\` (somme vérifiée). Licence GPL-3.0-or-later."
-          } > NOTES.md
-          cat NOTES.md
-      - name: Artefact (30 jours)
-        uses: actions/upload-artifact@v4
-        with:
-          name: mcie-server-iso
-          path: |
-            mcie-server-*.iso*
-            mcie-server-*-debian13.zip
-            SHA256SUMS
-            NOTES.md
-          compression-level: 0
-      - name: Version publiée (étiquette v*)
-        if: startsWith(github.ref, 'refs/tags/v') || inputs.publier
+          if [ "${{ github.event_name }}" = push ] || [ "${{ inputs.publier }}" = true ]; then echo "PUBLIER=1" >> "$GITHUB_ENV"; fi
+          F="RELEASE-v$V.md"; [ -f "$F" ] || F=$(ls -t RELEASE-v*.md | head -n 1)
+          { cat "$F"; echo; echo "---"; echo "**ISO** : \`mcie-server-$V-debian-13-amd64-netinst.iso\` et son \`.sha256\`, ajoutés à cette Release à la fin de la construction (15 à 25 minutes après l'étiquette) ; suivi : onglet *Actions*."; echo; echo "Après l'installation : portail \`https://IP-DU-SERVEUR:10990\`, compte \`admin\` / \`admin\` (nouveau mot de passe exigé)."; } > NOTES.md
+          echo "Version $V — publication : ${PUBLIER:-non}"
+      - name: Release tout de suite (téléchargements ; l'ISO suit)
+        if: env.PUBLIER == '1'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ env.V }}
@@ -91,9 +52,35 @@ jobs:
           body_path: NOTES.md
           make_latest: true
           files: |
-            mcie-server-*.iso*
-            mcie-server-*-debian13.zip
-            mcie-server-iso-kit-*.zip
-            mcie-server-*-documentation-pdf-html.zip
-            fabriquer-iso-mcie-server.sh
-            SHA256SUMS
+            telechargements/*.zip
+            telechargements/*.sh
+            telechargements/SHA256SUMS
+      - name: Outils
+        run: sudo apt-get update && sudo apt-get install -y xorriso cpio gzip curl
+      - name: ISO officielle Debian 13 (vérifiée)
+        run: |
+          BASE=https://cdimage.debian.org/debian-cd/current/amd64/iso-cd
+          curl -fsSL --retry 5 --retry-delay 10 -O $BASE/SHA256SUMS
+          ISO=$(awk '/debian-13\.[0-9.]+-amd64-netinst\.iso$/ && !/debian-edu|debian-mac/ {print $2; exit}' SHA256SUMS)
+          [ -n "$ISO" ] || { echo "netinst Debian 13 introuvable dans $BASE/SHA256SUMS"; exit 1; }
+          curl -fsSL --retry 5 --retry-delay 10 -O $BASE/$ISO
+          grep " $ISO\$" SHA256SUMS | sha256sum -c -
+          echo "ISO=$ISO" >> "$GITHUB_ENV"
+      - name: Construction
+        run: sh iso/construire-iso.sh "$ISO"
+      - name: Artefact (30 jours)
+        uses: actions/upload-artifact@v4
+        with:
+          name: mcie-server-iso
+          path: mcie-server-*.iso*
+          compression-level: 0
+          if-no-files-found: error
+      - name: ISO jointe à la Release
+        if: env.PUBLIER == '1'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.V }}
+          fail_on_unmatched_files: true
+          files: |
+            mcie-server-*.iso
+            mcie-server-*.iso.sha256

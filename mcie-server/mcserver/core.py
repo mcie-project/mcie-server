@@ -4,7 +4,7 @@
 """MCIE Server : configuration, validation, exécution de commandes, tâches, mots de passe, 2FA, audit."""
 import base64, copy, hashlib, hmac, json, os, re, secrets, shlex, shutil, struct, subprocess, threading, time
 
-VERSION = '1.0.0'
+VERSION = '2.0.0'
 NOM = 'MCIE Server'
 ROOT = os.environ.get('MCIESERVER_ROOT', '')
 DRY = os.environ.get('MCIESERVER_DRY') == '1'
@@ -287,7 +287,8 @@ def ecrire_atomique(chemin, contenu, mode=0o644, prop='root', grp='root', brut=F
     """Écrit un fichier de façon atomique ; garde l'original de la distribution une seule fois (.avant-mcie)."""
     p = P(chemin)
     os.makedirs(os.path.dirname(p), exist_ok=True)
-    if os.path.exists(p) and not os.path.exists(p + '.avant-mcie') and not os.path.islink(p):
+    # pas de copie pour les fichiers propres à MCIE Server (secrets compris) : il n'y a pas d'original de la distribution
+    if os.path.exists(p) and not os.path.exists(p + '.avant-mcie') and not os.path.islink(p) and not chemin.startswith('/etc/mcie-server/'):
         try:
             shutil.copy2(p, p + '.avant-mcie')
         except OSError:
@@ -342,7 +343,7 @@ def job_start(nom, etapes):
     return True
 
 
-APT_ENV = {'DEBIAN_FRONTEND': 'noninteractive'}
+APT_ENV = {'DEBIAN_FRONTEND': 'noninteractive', 'UCF_FORCE_CONFFOLD': '1'}   # ucf : garder les fichiers écrits par MCIE Server (Tomcat…)
 
 
 # ------------------------------------------------------------------ mots de passe, 2FA, audit

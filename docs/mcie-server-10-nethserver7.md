@@ -1,4 +1,4 @@
-> **MCIE Server 1.0.0** · Guide 10 · 18 décembre 2026 · [PDF](pdf/mcie-server-10-nethserver7.pdf) · [HTML](html/mcie-server-10-nethserver7.html)
+> **MCIE Server 2.0.0** · Guide 10 · 23 décembre 2026 · [PDF](pdf/mcie-server-10-nethserver7.pdf) · [HTML](html/mcie-server-10-nethserver7.html)
 
 # NethServer 7 → MCIE Server
 
@@ -118,7 +118,8 @@ NethServer 7 était une distribution serveur fondée sur CentOS 7, administrée 
 - **Double authentification (TOTP)** pour les administrateurs, journal d'audit de toutes les actions.
 - **Sauvegardes restic chiffrées** avec export automatique des bases de données.
 - **Profils prêts à l'emploi** : serveur de fichiers, passerelle, contrôleur de domaine, serveur web, tout-en-un, applications de gestion.
-- **Applications de gestion intégrées**, choisies dès l'installation de l'ISO et toujours dans leur dernière version : GLPI, OCS Inventory, Zabbix 8.0 LTS, Kanboard, Nextcloud Hub (avec Office) ; NethServer 7 proposait un Nextcloud figé, sans GLPI ni Zabbix.
+- **Applications MCIE** fournies avec MCIE Server (ITSM, Supervision, Kanban, Visio, Cloud) et **serveurs web complets** (Nginx, Tomcat, PHP 7.4 à 8.5, MariaDB 10.11, phpMyAdmin) ; NethServer 7 se limitait à Apache et aux PHP des Software Collections.
+- **Applications d'autres éditeurs intégrées**, choisies dès l'installation de l'ISO et toujours dans leur dernière version : GLPI, OCS Inventory, Zabbix 8.0 LTS, Kanboard, Nextcloud Hub (avec Office) ; NethServer 7 proposait un Nextcloud figé, sans GLPI ni Zabbix.
 - **ISO MCIE** : menu de démarrage MCIE (BIOS et UEFI), choix serveur / bureau dès le menu, installation sans question technique.
 - **Python 3 sans dépendance**, scripts `sh` lisibles, en français : rien de caché, tout est réversible (fichiers `.avant-mcie`).
 

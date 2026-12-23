@@ -1,4 +1,4 @@
-> **MCIE Server 1.0.0** · Guide 5 · 18 décembre 2026 · [PDF](pdf/mcie-server-05-services-reseau.pdf) · [HTML](html/mcie-server-05-services-reseau.html)
+> **MCIE Server 2.0.0** · Guide 5 · 23 décembre 2026 · [PDF](pdf/mcie-server-05-services-reseau.pdf) · [HTML](html/mcie-server-05-services-reseau.html)
 
 # DNS, DHCP, heure, VPN et proxy
 

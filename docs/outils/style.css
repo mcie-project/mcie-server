@@ -63,7 +63,7 @@ figcaption { font-size: .82rem; color: var(--gris); margin-top: .4em; font-style
   nav.cote { display: none; }
   html { font-size: 10pt; line-height: 1.45; }
   @page { size: A4; margin: 20mm 16mm 18mm 16mm;
-    @top-left { content: "MCIE Server"; font: 700 8pt Inter, "DejaVu Sans"; color: #1F3A5F; }
+    @top-left { content: "@@NOM@@"; font: 700 8pt Inter, "DejaVu Sans"; color: #1F3A5F; }
     @top-right { content: string(titre); font: 8pt Inter, "DejaVu Sans"; color: #5F6B7A; }
     @bottom-right { content: "Page " counter(page) " / " counter(pages); font: 8pt Inter, "DejaVu Sans"; color: #5F6B7A; }
     @bottom-left { content: "inframcie.fr — Martins & Cie"; font: 8pt Inter, "DejaVu Sans"; color: #5F6B7A; }

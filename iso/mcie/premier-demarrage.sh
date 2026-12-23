@@ -27,7 +27,7 @@ DOMAINE=$(cat "$REP/domaine" 2>/dev/null || true)
 HOTE=$(cat "$REP/hostname" 2>/dev/null || true)
 PROFIL=$(cat "$REP/profil" 2>/dev/null || echo fichiers)
 EMAIL_LE=$(cat "$REP/email_le" 2>/dev/null || true)
-APPLIS=$(tr -c 'a-z,' ',' < "$REP/applis" 2>/dev/null | sed 's/,,*/,/g; s/^,//; s/,$//' || true)
+APPLIS=$(tr -c 'a-z0-9_,' ',' < "$REP/applis" 2>/dev/null | sed 's/,,*/,/g; s/^,//; s/,$//' || true)
 if [ -s "$REP/mdp" ]; then
 	MCIESERVER_ADMIN_PASSWORD=$(cat "$REP/mdp")
 	export MCIESERVER_ADMIN_PASSWORD

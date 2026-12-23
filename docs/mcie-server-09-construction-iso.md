@@ -1,4 +1,4 @@
-> **MCIE Server 1.0.0** · Guide 9 · 18 décembre 2026 · [PDF](pdf/mcie-server-09-construction-iso.pdf) · [HTML](html/mcie-server-09-construction-iso.html)
+> **MCIE Server 2.0.0** · Guide 9 · 23 décembre 2026 · [PDF](pdf/mcie-server-09-construction-iso.pdf) · [HTML](html/mcie-server-09-construction-iso.html)
 
 # Construction de l'ISO
 
@@ -28,7 +28,7 @@ sudo apt-get install -y xorriso cpio gzip
 wget https://cdimage.debian.org/debian-cd/current/amd64/iso-cd/debian-13.X.0-amd64-netinst.iso
 git clone https://github.com/mcie-project/mcie-server.git
 sh mcie-server/iso/construire-iso.sh debian-13.X.0-amd64-netinst.iso
-# → mcie-server-1.0.0-debian-13-amd64-netinst.iso et son .sha256
+# → mcie-server-2.0.0-debian-13-amd64-netinst.iso et son .sha256
 ```
 
 Options : `--bureau` (« bureau graphique » proposé par défaut), second argument = nom de l'ISO produite.
@@ -73,7 +73,7 @@ MDP_ADMIN=
 ## 5. Tester
 
 ```bash
-qemu-system-x86_64 -m 4096 -enable-kvm -cdrom mcie-server-1.0.0-debian-13-amd64-netinst.iso -hda disque.qcow2         # BIOS
+qemu-system-x86_64 -m 4096 -enable-kvm -cdrom mcie-server-2.0.0-debian-13-amd64-netinst.iso -hda disque.qcow2         # BIOS
 qemu-system-x86_64 -m 4096 -enable-kvm -bios /usr/share/ovmf/OVMF.fd -cdrom mcie-server-….iso -hda disque.qcow2            # UEFI
 ```
 
@@ -84,7 +84,7 @@ VirtualBox : nouvelle machine Debian 64 bits, 4 Go, 25 Go, *Activer EFI* pour te
 Le workflow `.github/workflows/iso.yml` : contrôle Python et `sh -n`, téléchargement et vérification de l'ISO Debian officielle, construction, zip de l'application et `SHA256SUMS`, artefact de 30 jours ; sur une étiquette `v*`, tout est joint à la **Release**.
 
 ```bash
-git tag v1.0.0 && git push origin v1.0.0
+git tag v2.0.0 && git push origin v2.0.0
 ```
 
 L'ISO (environ 800 Mo) ne va jamais dans le dépôt (limite GitHub de 100 Mo par fichier) : uniquement dans les **Releases**.
